@@ -69,7 +69,7 @@ class Chip8Disassembler(Chip8Decoder):
 
         Returns:  An assembly language version of the input opCode
         """
-        self.pc:          int = pc
+        self.pc = pc
         self.instruction: int = instruction
 
         instStr: str = hex(instruction)
@@ -306,7 +306,7 @@ class Chip8Disassembler(Chip8Decoder):
         """
         vxRegName: Chip8RegisterName = self._decodeLeftRegister()
         vyRegName: Chip8RegisterName = self._decodeRightRegister()
-        nibble:    int =               self._decodeNibble()
+        nibble:    int               = self._decodeNibble()
 
         strInstruction: str = (
             f'{self._memoryAddress()}'
@@ -327,9 +327,9 @@ class Chip8Disassembler(Chip8Decoder):
         if subOpCode == 0x9E:
             instr: str = 'SKP'
         elif subOpCode == 0xA1:
-            instr: str = 'SKPN'
+            instr = 'SKPN'
         else:
-            instr: str = 'BadOpCode'
+            instr = 'BadOpCode'
 
         vxRegName: Chip8RegisterName = self._decodeLeftRegister()
         strInstruction: str = (
@@ -358,29 +358,30 @@ class Chip8Disassembler(Chip8Decoder):
 
         hasSuffix: bool = False
         suffix:    str  = ''
+        opStr:     str
         if subOpCode == 0x07:
-            opStr:  str = f'{Chip8Mnemonics.LDDT.name} '
-            suffix: str = ',DT'
+            opStr  = f'{Chip8Mnemonics.LDDT.name} '
+            suffix = ',DT'
             hasSuffix = True
         elif subOpCode == 0x0A:
-            opStr:  str = f'{Chip8Mnemonics.WAITKEY.name} '
-            suffix: str = ',K'
+            opStr     = f'{Chip8Mnemonics.WAITKEY.name} '
+            suffix    = ',K'
             hasSuffix = True
         elif subOpCode == 0x15:
-            opStr: str = f'{Chip8Mnemonics.SDT.name} DT,'
+            opStr = f'{Chip8Mnemonics.SDT.name} DT,'
         elif subOpCode == 0x18:
-            opStr: str = f'{Chip8Mnemonics.SST.name} ST,'
+            opStr = f'{Chip8Mnemonics.SST.name} ST,'
         elif subOpCode == 0x1E:
-            opStr: str = f'{Chip8Mnemonics.ADDI.name} I,'
+            opStr = f'{Chip8Mnemonics.ADDI.name} I,'
         elif subOpCode == 0x29:
-            opStr: str = f'{Chip8Mnemonics.LDIS.name} F,'
+            opStr = f'{Chip8Mnemonics.LDIS.name} F,'
         elif subOpCode == 0x33:
-            opStr: str = f'{Chip8Mnemonics.MOVBCD.name} B,'
+            opStr = f'{Chip8Mnemonics.MOVBCD.name} B,'
         elif subOpCode == 0x55:
-            opStr: str = f'{Chip8Mnemonics.MOVM.name} [I],'
+            opStr = f'{Chip8Mnemonics.MOVM.name} [I],'
         elif subOpCode == 0x65:
-            opStr: str = f'{Chip8Mnemonics.READM.name} '
-            suffix: str = ',[I]'
+            opStr     = f'{Chip8Mnemonics.READM.name} '
+            suffix    = ',[I]'
             hasSuffix = True
         else:
             raise UnKnownSpecialRegistersSubOpCode(invalidSubOpCode=subOpCode)

@@ -2,6 +2,7 @@
 from typing import List
 from typing import Dict
 from typing import Callable
+from typing import Optional
 from typing import cast
 
 from logging import Logger
@@ -238,7 +239,7 @@ class Chip8(Chip8Decoder):
     soundTimer    = property(getSoundTimer, setSoundTimer)
     indexRegister = property(getIndexRegister, setIndexRegister)
 
-    def emulateSingleCpuCycle(self, instruction: int = None):
+    def emulateSingleCpuCycle(self, instruction: Optional[int] = None):
         """
 
         Args:
@@ -271,11 +272,11 @@ class Chip8(Chip8Decoder):
         opStr: str = hex(op)
         self.logger.debug(f"opStr: {opStr}")
         try:
-            instruction: Callable = self.opCodeMethods[op]
+            instructionMethod: Callable = self.opCodeMethods[op]
         except KeyError:
             raise UnknownInstructionError(badInstruction=op)
 
-        instruction()
+        instructionMethod()
         self.instructionCount += 1
 
     def fetchInstruction(self):
@@ -530,13 +531,13 @@ class Chip8(Chip8Decoder):
             self.memory[memLoc + 2] = (regVal % 100) % 10
             self.logger.info(f"memLoc: '{self.memory[memLoc]}' memLoc+1: '{self.memory[memLoc+1]}' memLoc+2: '{self.memory[memLoc+2]}'")
         elif subOpCode == 0x55:
-            lastRegValue: int = cast(int, regName.value)
+            lastRegValue: int = regName.value
             for x in range(0, lastRegValue + 1):
                 currRegName = Chip8RegisterName(x)
                 self.memory[self.indexRegister + x] = self.registers.getValue(currRegName)
                 self.logger.debug(f'currRegName: {currRegName} value: {self.registers[currRegName]:04X}')
         elif subOpCode == 0x65:
-            lastRegValue: int = cast(int, regName.value)
+            lastRegValue = regName.value
             self._debugPrintMemory(startByteNbr=self.indexRegister, nBytes=lastRegValue, bytesPerRow=8)
 
             for x in range(0, lastRegValue + 1):

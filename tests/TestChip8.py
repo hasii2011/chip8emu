@@ -545,8 +545,8 @@ class TestChip8(BaseTest):
 
         self.chip8.emulateSingleCpuCycle(newInstruction)
 
-        expectedValue: int = 0x55
-        actualValue:   int = self.chip8.registers.getValue(Chip8RegisterName.VA)
+        expectedValue = 0x55
+        actualValue   = self.chip8.registers.getValue(Chip8RegisterName.VA)
 
         self.assertEqual(expectedValue, actualValue, f"Load from delay timer failed; Register: V{Chip8RegisterName.VA.value:X}")
 

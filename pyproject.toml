@@ -48,3 +48,18 @@ where = ['src']
 
 [tool.setuptools.dynamic]
 version = {attr = 'chip8emu.Version.Version'}
+
+[tool.mypy]
+python_version = "3.13"
+pretty = true
+warn_unused_ignores = true
+implicit_optional = true
+strict_equality = true
+warn_redundant_casts = true
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = [
+    "albow.*",
+]
+ignore_missing_imports = true

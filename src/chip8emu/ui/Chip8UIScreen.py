@@ -9,8 +9,8 @@ from pkg_resources import resource_filename
 from logging import Logger
 from logging import getLogger
 
-from pygame import event as Event
 from pygame import Surface
+from pygame.event import Event
 from pygame.font import Font
 
 from albow.References import AttrRef
@@ -222,11 +222,11 @@ class Chip8UIScreen(Screen):
 
     def makeCpuInternalsDisplay(self) -> Row:
 
-        pcRow:        Row = self._makeLabelValueRow(refName='pc',               attrLabel='PC:',          attrFormat='0x%04X', valueWidth=50)
-        idxRow:       Row = self._makeLabelValueRow(refName='indexRegister',    attrLabel='Idx:',         attrFormat='0x%04X', valueWidth=42)
-        sndTimerRow:  Row = self._makeLabelValueRow(refName='soundTimer',       attrLabel='Sound Timer:', attrFormat='0x%04X', valueWidth=42)
-        dlyTimerRow:  Row = self._makeLabelValueRow(refName='delayTimer',       attrLabel='Delay Timer:', attrFormat='0x%04X', valueWidth=42)
-        instCountRow: Row = self._makeLabelValueRow(refName='instructionCount', attrLabel='Inst Cnt:',    valueWidth=50)
+        pcRow:        Row = self._makeLabelValueRow(refName='pc',               attrStr='PC:',          attrFormat='0x%04X', valueWidth=50)
+        idxRow:       Row = self._makeLabelValueRow(refName='indexRegister',    attrStr='Idx:',         attrFormat='0x%04X', valueWidth=42)
+        sndTimerRow:  Row = self._makeLabelValueRow(refName='soundTimer',       attrStr='Sound Timer:', attrFormat='0x%04X', valueWidth=42)
+        dlyTimerRow:  Row = self._makeLabelValueRow(refName='delayTimer',       attrStr='Delay Timer:', attrFormat='0x%04X', valueWidth=42)
+        instCountRow: Row = self._makeLabelValueRow(refName='instructionCount', attrStr='Inst Cnt:',    valueWidth=50)
 
         retAttrs = {
             'bg_color': Theme.LAMAS_MEDIUM_BLUE,
@@ -279,12 +279,12 @@ class Chip8UIScreen(Screen):
         instrContainer: Column = Column([instrLabel, instrBox], **self.rowColumnAttrs)
         return instrContainer
 
-    def _makeLabelValueRow(self, refName: str, attrLabel: str, attrFormat: str = None, valueWidth: int = 100) -> Row:
+    def _makeLabelValueRow(self, refName: str, attrStr: str, attrFormat: str = '', valueWidth: int = 100) -> Row:
 
         attrRef:   AttrRef      = AttrRef(base=self.chip8, name=refName)
-        attrLabel: Label        = Label(attrLabel, **self.labelAttrs)
+        attrLabel: Label        = Label(attrStr, **self.labelAttrs)
         attrValue: ValueDisplay = ValueDisplay(ref=attrRef, width=valueWidth, **self.labelAttrs)
-        if attrFormat is not None:
+        if attrFormat != '':
             attrValue.format = attrFormat
 
         retRow: Row = Row([attrLabel, attrValue], **self.rowColumnAttrs)
