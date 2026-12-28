@@ -10,7 +10,7 @@ readme = "README.md"
 authors = [{name = 'Humberto A. Sanchez II', email = 'Humberto.A.Sanchez.II@gmail.com'}]
 maintainers = [{name = 'Humberto A. Sanchez II', email = 'Humberto.A.Sanchez.II@gmail.com'}]
 keywords = ['chip8', 'emulator', 'python', 'pygame']
-license = 'MIT'
+license     = 'AGPL-3.0-or-later'
 license-files = ['LICENSE']
 
 classifiers = [

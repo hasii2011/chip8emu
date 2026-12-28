@@ -1,3 +1,0 @@
-setuptools==75.7.0
-pygame==2.6.1
-python3-albow==2.90.0
