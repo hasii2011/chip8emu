@@ -1,5 +1,6 @@
 /.idea/
 __pycache__/
-/venv-pyenv-3.8.5/
+/pyenv-3.13.8/
+/src/chip8emu.egg-info
 *.DS_Store
 *.log

@@ -1,0 +1,61 @@
+{
+    "version": 1,
+    "disable_existing_loggers": false,
+    "formatters": {
+        "simple": {
+            "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+        },
+        "testSimple": {
+            "format": "%(levelname)s: %(module)s: %(message)s"
+        }
+    },
+    "handlers": {
+        "consoleHandler": {
+            "class": "logging.StreamHandler",
+            "formatter": "testSimple",
+            "stream": "ext://sys.stdout"
+        }
+    },
+    "loggers": {
+        "root": {
+            "level": "INFO",
+            "handlers": ["consoleHandler"],
+            "propagate": "False"
+        },
+        "TestChip8": {
+            "level": "INFO",
+            "handlers": ["consoleHandler"],
+            "propagate": "False"
+        },
+        "TestChip8Disassembler": {
+            "level":     "INFO",
+            "handlers":  ["consoleHandler"],
+            "propagate": false
+        },
+        "TestChip8Registers": {
+            "level":     "INFO",
+            "handlers":  ["consoleHandler"],
+            "propagate": false
+        },
+        "TestChip8KeyPad": {
+            "level":     "INFO",
+            "handlers":  ["consoleHandler"],
+            "propagate": false
+        },
+        "TestChip8Stack": {
+            "level":     "INFO",
+            "handlers":  ["consoleHandler"],
+            "propagate": false
+        },
+        "TestChip8InstructionList": {
+            "level":     "INFO",
+            "handlers":  ["consoleHandler"],
+            "propagate": false
+        },
+        "chip8emu.Chip8": {
+            "level":     "INFO",
+            "handlers":  ["consoleHandler"],
+            "propagate": false
+        }
+    }
+}
