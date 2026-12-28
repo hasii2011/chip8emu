@@ -27,7 +27,7 @@
             "level": "ERROR",
             "propagate": false
         },
-        "org.hasii.chip8": {
+        "chip8emu": {
             "level":     "INFO",
             "handlers":  ["consoleHandler"],
             "propagate": "False"
@@ -37,11 +37,11 @@
             "handlers":  ["consoleHandler"],
             "propagate": false
         },
-        "org.hasii.chip8.Chip8": {
+        "chip8emu.Chip8": {
             "level":     "INFO",
             "propagate": false
         },
-        "org.hasii.chip8.Chip8Screen": {
+        "chip8emu.Chip8Screen": {
             "level":     "INFO",
             "handlers":  ["consoleHandler"],
             "propagate": false

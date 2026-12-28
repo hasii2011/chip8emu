@@ -1,0 +1,40 @@
+[build-system]
+requires = ['setuptools', 'wheel']
+build-backend = "setuptools.build_meta"
+
+[project]
+name = 'chip8emu'
+dynamic = ["version"]
+description = 'An OO oriented Python Chip8 Emulator'
+readme = "README.md"
+authors = [{name = 'Humberto A. Sanchez II', email = 'Humberto.A.Sanchez.II@gmail.com'}]
+maintainers = [{name = 'Humberto A. Sanchez II', email = 'Humberto.A.Sanchez.II@gmail.com'}]
+keywords = ['chip8', 'emulator', 'python', 'pygame']
+license = 'MIT'
+license-files = ['LICENSE']
+
+classifiers = [
+    "Programming Language :: Python",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS :: MacOS X",
+    "Topic :: System :: Emulators",
+]
+
+dependencies = [
+    'setuptools==75.7.0',
+    'pygame==2.6.1',
+    'python3-albow==2.90.0',
+]
+
+[project.urls]
+Repository = 'https://github.com/hasii2011/Chip8Emulator'
+
+[tool.setuptools.packages.find]
+where = ['src']
+
+[tool.setuptools.package-data]
+'chip8emu.resources' = ['*.ttf']
+'chip8emu.roms' = ['*']
+
+[tool.setuptools.dynamic]
+version = {attr = 'chip8emu.Version.Version'}
