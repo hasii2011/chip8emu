@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "disable_existing_loggers": "False",
+    "disable_existing_loggers": false,
     "formatters": {
         "simple": {
             "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -20,42 +20,42 @@
         "root": {
             "level": "INFO",
             "handlers": ["consoleHandler"],
-            "propagate": "False"
+            "propagate": false
         },
         "TestChip8": {
             "level": "INFO",
             "handlers": ["consoleHandler"],
-            "propagate": "False"
+            "propagate": false
         },
         "TestChip8Disassembler": {
             "level":     "INFO",
             "handlers":  ["consoleHandler"],
-            "propagate": "False"
+            "propagate": false
         },
         "TestChip8Registers": {
             "level":     "INFO",
             "handlers":  ["consoleHandler"],
-            "propagate": "False"
+            "propagate": false
         },
         "TestChip8KeyPad": {
             "level":     "INFO",
             "handlers":  ["consoleHandler"],
-            "propagate": "False"
+            "propagate": false
         },
         "TestChip8Stack": {
             "level":     "INFO",
             "handlers":  ["consoleHandler"],
-            "propagate": "False"
+            "propagate": false
         },
         "TestChip8InstructionList": {
             "level":     "INFO",
             "handlers":  ["consoleHandler"],
-            "propagate": "False"
+            "propagate": false
         },
         "chip8emu.Chip8": {
             "level":     "INFO",
             "handlers":  ["consoleHandler"],
-            "propagate": "False"
+            "propagate": false
         }
     }
 }

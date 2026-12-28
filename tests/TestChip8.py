@@ -1,6 +1,7 @@
 
-from logging import Logger
-from logging import getLogger
+from unittest import TestSuite
+from unittest import defaultTestLoader
+from unittest import main as unitTestMain
 
 from tests.BaseTest import BaseTest
 
@@ -20,18 +21,18 @@ class TestChip8(BaseTest):
     TEST_STACK_DEPTH:        int = 5
     REGISTER_STORE_ADDRESS:  int = 0x0400
 
-    clsLogger: Logger = None
-
     @classmethod
     def setUpClass(cls):
         """"""
-        BaseTest.setUpLogging()
-        TestChip8.clsLogger = getLogger(__name__)
+        super().setUpClass()
 
     def setUp(self):
         """"""
+        super().setUp()
         self.chip8:  Chip8  = Chip8()
-        self.logger: Logger = TestChip8.clsLogger
+
+    def tearDown(self):
+        super().tearDown()
 
     def testIsCPUWaitingForKeyPress(self):
         """
@@ -501,7 +502,7 @@ class TestChip8(BaseTest):
         self.chip8.emulateSingleCpuCycle(instruction)
 
         self.logger.info(f"pc After: {self.chip8.pc:X}")
-        expectedValue: int =  0x123 + 0x123
+        expectedValue: int = 0x123 + 0x123
         actualValue:   int = self.chip8.pc
 
         self.assertEqual(expectedValue, actualValue, "Program count did not properly increment")
@@ -771,6 +772,7 @@ class TestChip8(BaseTest):
         self.chip8.indexRegister = spriteStartAddress
 
         self.chip8.drawOnVirtualScreen(xCoord=xCoord, yCoord=yCoord, nBytes=nBytes)
+
         # TEMP comment out until I get this in Travis CI
         # self._verifyVirtualDraw(xCoord=xCoord, yCoord=yCoord, startAddress=spriteStartAddress, nBytes=nBytes)
 
@@ -934,3 +936,16 @@ class TestChip8(BaseTest):
         yCoord: int = Chip8.VIRTUAL_HEIGHT // 2
         nBytes: int = len(Chip8.SPRITE_F)
         self.chip8.drawOnVirtualScreen(xCoord=xCoord, yCoord=yCoord, nBytes=nBytes)
+
+
+def suite() -> TestSuite:
+
+    testSuite: TestSuite = TestSuite()
+
+    testSuite.addTest(defaultTestLoader.loadTestsFromTestCase(testCaseClass=TestChip8))
+
+    return testSuite
+
+
+if __name__ == '__main__':
+    unitTestMain()

@@ -26,8 +26,18 @@ dependencies = [
     'python3-albow==2.90.0',
 ]
 
+[project.optional-dependencies]
+test = [
+    'mypy==2.3.0',
+    'mypy-extensions==1.1.0',
+    'types-Deprecated==1.2.9.20240311',
+    'html-testRunner~=1.2.1',
+    'codeallybasic == 1.40.0',
+    'buildlackey>=2.1.0',
+]
+
 [project.urls]
-Repository = 'https://github.com/hasii2011/Chip8Emulator'
+Repository = 'https://github.com/hasii2011/chip8emu'
 
 [tool.setuptools.packages.find]
 where = ['src']

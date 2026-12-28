@@ -1,8 +1,9 @@
 
 from typing import List
 
-from logging import Logger
-from logging import getLogger
+from unittest import TestSuite
+from unittest import defaultTestLoader
+from unittest import main as unitTestMain
 
 from tests.BaseTest import BaseTest
 
@@ -11,19 +12,18 @@ from chip8emu.Chip8InstructionList import Chip8InstructionList
 
 class TestChip8InstructionList(BaseTest):
 
-    clsLogger: Logger = None
-
     @classmethod
     def setUpClass(cls):
         """"""
-        BaseTest.setUpLogging()
-        TestChip8InstructionList.clsLogger = getLogger(__name__)
+        super().setUpClass()
 
     def setUp(self):
         """"""
+        super().setUp()
         self.instructionList:  Chip8InstructionList  = Chip8InstructionList()
 
-        self.logger: Logger = TestChip8InstructionList.clsLogger
+    def tearDown(self):
+        super().tearDown()
 
     def testBasicFIFO(self):
 
@@ -79,3 +79,16 @@ class TestChip8InstructionList(BaseTest):
         self.instructionList.add('0x20A  SHL VA')
 
         self.logger.info(f'_setupFILO - instructionList: {self.instructionList}')
+
+
+def suite() -> TestSuite:
+
+    testSuite: TestSuite = TestSuite()
+
+    testSuite.addTest(defaultTestLoader.loadTestsFromTestCase(testCaseClass=TestChip8InstructionList))
+
+    return testSuite
+
+
+if __name__ == '__main__':
+    unitTestMain()

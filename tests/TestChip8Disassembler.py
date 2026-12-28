@@ -1,6 +1,8 @@
 
-from logging import Logger
-from logging import getLogger
+from unittest import TestSuite
+from unittest import defaultTestLoader
+
+from unittest import main as unitTestMain
 
 from tests.BaseTest import BaseTest
 from chip8emu.disassembler.Chip8Disassembler import Chip8Disassembler
@@ -17,18 +19,18 @@ ADDR3_STR: str = '0x02F0'
 
 class TestChip8Disassembler(BaseTest):
 
-    clsLogger: Logger = None
-
     @classmethod
     def setUpClass(cls):
         """"""
-        BaseTest.setUpLogging()
-        TestChip8Disassembler.clsLogger = getLogger(__name__)
+        super().setUpClass()
 
     def setUp(self):
         """"""
-        self.logger:       Logger            = TestChip8Disassembler.clsLogger
+        super().setUp()
         self.disassembler: Chip8Disassembler = Chip8Disassembler()
+
+    def tearDown(self):
+        super().tearDown()
 
     def testRTS(self):
 
@@ -393,3 +395,16 @@ class TestChip8Disassembler(BaseTest):
         self.logger.info(f'{asm}')
 
         self.assertEqual(f'{ADDR3_STR}    {Chip8Mnemonics.READM.name} V3,[I]', asm, 'READM Disassembly not correct')
+
+
+def suite() -> TestSuite:
+
+    testSuite: TestSuite = TestSuite()
+
+    testSuite.addTest(defaultTestLoader.loadTestsFromTestCase(testCaseClass=TestChip8Disassembler))
+
+    return testSuite
+
+
+if __name__ == '__main__':
+    unitTestMain()

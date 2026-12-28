@@ -1,6 +1,7 @@
 
-from logging import Logger
-from logging import getLogger
+from unittest import TestSuite
+from unittest import defaultTestLoader
+from unittest import main as unitTestMain
 
 from tests.BaseTest import BaseTest
 
@@ -38,24 +39,23 @@ EXPECTED_OVERFLOW_NON_BOUNDARY_LEFT_OVER: int = 0xA0
 
 class TestChip8Registers(BaseTest):
 
-    clsLogger: Logger = None
-
     @classmethod
     def setUpClass(cls):
-        """"""
-        BaseTest.setUpLogging()
-        TestChip8Registers.clsLogger = getLogger(__name__)
+        super().setUpClass()
 
     def setUp(self):
-        """"""
-        self.logger:    Logger         = TestChip8Registers.clsLogger
+
+        super().setUp()
         self.registers: Chip8Registers = Chip8Registers()
+
+    def tearDown(self):
+        super().tearDown()
 
     def testRegisterSet(self):
 
         self.registers.setValue(v=Chip8RegisterName.V0, newValue=KNOWN_VALUE)
 
-        newValue =  self.registers.getValue(v=Chip8RegisterName.V0)
+        newValue = self.registers.getValue(v=Chip8RegisterName.V0)
 
         self.assertEqual(KNOWN_VALUE, newValue, "Register sets not working")
 
@@ -260,3 +260,16 @@ class TestChip8Registers(BaseTest):
 
         self.assertEqual(expectedValue, actualValue, "Register to register subtract did not work")
         self.assertEqual(Chip8Registers.NO_BORROW_BIT, self.registers.getValue(Chip8RegisterName.VF), "Flag register incorrect")
+
+
+def suite() -> TestSuite:
+
+    testSuite: TestSuite = TestSuite()
+
+    testSuite.addTest(defaultTestLoader.loadTestsFromTestCase(testCaseClass=TestChip8Registers))
+
+    return testSuite
+
+
+if __name__ == '__main__':
+    unitTestMain()
