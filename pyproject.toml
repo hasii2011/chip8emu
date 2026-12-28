@@ -36,6 +36,12 @@ test = [
     'buildlackey>=2.1.0',
 ]
 
+deploy = [
+    "twine==6.1.0",
+    "build==1.2.2.post1",
+]
+
+
 [project.urls]
 Repository = 'https://github.com/hasii2011/chip8emu'
 
