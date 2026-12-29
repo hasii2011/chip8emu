@@ -1,4 +1,5 @@
 
+from typing import Dict
 from typing import List
 
 from logging import Logger
@@ -46,6 +47,7 @@ from chip8emu.Chip8 import Chip8
 from chip8emu.Chip8 import ROM_PKG
 from chip8emu.Chip8Configuration import Chip8Configuration
 from chip8emu.keyboard.Chip8KeyPadKeys import Chip8KeyPadKeys
+from chip8emu.keyboard.Chip8KeyPadKeys import DEFAULT_KEY_MAP
 from chip8emu.Chip8RegisterName import Chip8RegisterName
 from chip8emu.ui.Chip8Screen import Chip8Screen
 
@@ -98,8 +100,10 @@ class Chip8UIScreen(Screen):
 
         self.surface: Surface = theSurface
         self.logger:  Logger = getLogger(__name__)
-        self.chip8:         Chip8              = Chip8()
-        self.configuration: Chip8Configuration = Chip8Configuration()
+        self.chip8:          Chip8                       = Chip8()
+        self.configuration:  Chip8Configuration          = Chip8Configuration()
+        self._activeKeyMap:  Dict[int, Chip8KeyPadKeys]  = dict(DEFAULT_KEY_MAP)
+        self._activeKeyMap.update(self.configuration.getActiveKeyOverrides())
 
         fullFileName:       str = self._findFont('MonoFonto.ttf')
         self.internalsFont: Font = Font(fullFileName, 13)
@@ -192,7 +196,7 @@ class Chip8UIScreen(Screen):
         Args:
             theKeyEvent:  The PyGame key event
         """
-        pressedKey: Chip8KeyPadKeys = Chip8KeyPadKeys.toEnum(theKeyEvent.key)
+        pressedKey: Chip8KeyPadKeys = Chip8KeyPadKeys.toEnum(key=theKeyEvent.key, keyMap=self._activeKeyMap)
         self.logger.debug(f'key down: {pressedKey.value:X}')
         if pressedKey != Chip8KeyPadKeys.UNSUPPORTED:
             self.chip8.keypad.keyDown(pressedKey)
@@ -204,7 +208,7 @@ class Chip8UIScreen(Screen):
 
     def key_up(self, theKeyEvent: Event):
 
-        releasedKey: Chip8KeyPadKeys = Chip8KeyPadKeys.toEnum(theKeyEvent.key)
+        releasedKey: Chip8KeyPadKeys = Chip8KeyPadKeys.toEnum(key=theKeyEvent.key, keyMap=self._activeKeyMap)
         self.logger.debug(f'key up: {releasedKey.value:X}')
         if releasedKey != Chip8KeyPadKeys.UNSUPPORTED:
             self.chip8.keypad.keyUp(releasedKey)
