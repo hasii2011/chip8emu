@@ -11,7 +11,7 @@ from logging import getLogger
 from random import randint
 from random import seed
 
-from pkg_resources import resource_filename
+from importlib.resources import files
 
 from chip8emu.Chip8Stack import Chip8Stack
 from chip8emu.Chip8InstructionList import Chip8InstructionList
@@ -631,11 +631,11 @@ class Chip8(Chip8Decoder):
 
         self._dumpVirtualScreen()
 
-    def _findTheROM(self, theFileName: str):
+    def _findTheROM(self, theFileName: str) -> str:
 
-        fileName = resource_filename(Chip8.ROM_PKG, theFileName)
+        fileName: str = str(files(Chip8.ROM_PKG).joinpath(theFileName))
 
-        self.logger.debug(f"The full file name: {fileName}")
+        self.logger.debug(f'The full file name: {fileName}')
         return fileName
 
     def _loadAllSpritesInMemory(self):

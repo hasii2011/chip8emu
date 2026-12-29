@@ -3,7 +3,7 @@ from typing import List
 
 from os.path import basename
 
-from pkg_resources import resource_filename
+from importlib.resources import files
 
 from logging import Logger
 from logging import getLogger
@@ -302,9 +302,9 @@ class Chip8UIScreen(Screen):
 
         return retRow
 
-    def _findFont(self, theFileName: str):
+    def _findFont(self, theFileName: str) -> str:
 
-        fileName = resource_filename(Chip8UIScreen.FONT_PKG, theFileName)
+        fileName: str = str(files(Chip8UIScreen.FONT_PKG).joinpath(theFileName))
 
-        self.logger.debug(f"The full file name: {fileName}")
+        self.logger.debug(f'The full file name: {fileName}')
         return fileName
