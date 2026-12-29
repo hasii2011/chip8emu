@@ -6,7 +6,7 @@ from pygame import Surface
 
 from albow.core.ui.Shell import Shell
 
-from chip8emu.Chip8 import Chip8
+from chip8emu.Chip8 import CPU_CYCLE
 
 from chip8emu.ui.Chip8UIScreen import Chip8UIScreen
 
@@ -31,12 +31,12 @@ class Chip8UIShell(Shell):
 
         self.chip8UiScreen = Chip8UIScreen(theShell=self, theSurface=theSurface)
 
-        self.set_timer(Chip8.CPU_CYCLE)
+        self.set_timer(CPU_CYCLE)
         self.show_screen(self.chip8UiScreen)
 
     def show_main_screen(self):
 
-        self.logger.info(f"Showing main screen")
+        self.logger.info(f'Showing main screen')
         #  self.show_screen(self.menu_screen)
 
     def __repr__(self):

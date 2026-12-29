@@ -27,7 +27,9 @@ from albow.dialog.DialogUtilities import alert
 
 from albow.References import AttrRef
 
+from chip8emu.Chip8 import BYTES_PER_SPRITE
 from chip8emu.Chip8 import Chip8
+from chip8emu.Chip8 import SPRITE_START_ADDRESS
 from chip8emu.keyboard.Chip8KeyPadKeys import Chip8KeyPadKeys
 from chip8emu.ui.Chip8Screen import Chip8Screen
 from chip8emu.Chip8SpriteType import Chip8SpriteType
@@ -101,10 +103,10 @@ class Chip8ScreenTestUIScreen(Screen):
         else:
             self.logger.info(f"vX: {self.vXvalue} vY: {self.vYvalue}")
             spriteDigit: int = self.selectedSprite.value
-            spriteStartAddress: int = Chip8.SPRITE_START_ADDRESS + (spriteDigit * Chip8.BYTES_PER_SPRITE)
+            spriteStartAddress: int = SPRITE_START_ADDRESS + (spriteDigit * BYTES_PER_SPRITE)
 
             self.chip8.indexRegister = spriteStartAddress
-            self.chip8.drawOnVirtualScreen(xCoord=self.vXvalue, yCoord=self.vYvalue, nBytes=Chip8.BYTES_PER_SPRITE)
+            self.chip8.drawOnVirtualScreen(xCoord=self.vXvalue, yCoord=self.vYvalue, nBytes=BYTES_PER_SPRITE)
 
     def timer_event(self, theEvent: Event):
         """

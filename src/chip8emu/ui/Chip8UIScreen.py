@@ -1,12 +1,12 @@
 
 from typing import List
 
+from logging import Logger
+from logging import getLogger
+
 from os.path import basename
 
 from importlib.resources import files
-
-from logging import Logger
-from logging import getLogger
 
 from pygame import Surface
 from pygame.event import Event
@@ -43,6 +43,8 @@ from albow.widgets.ValueDisplay import ValueDisplay
 from chip8emu import __version__
 
 from chip8emu.Chip8 import Chip8
+from chip8emu.Chip8 import ROM_PKG
+from chip8emu.Chip8Configuration import Chip8Configuration
 from chip8emu.keyboard.Chip8KeyPadKeys import Chip8KeyPadKeys
 from chip8emu.Chip8RegisterName import Chip8RegisterName
 from chip8emu.ui.Chip8Screen import Chip8Screen
@@ -56,7 +58,9 @@ from chip8emu.ui.Chip8UIInstructionList import Chip8UIInstructionList
 from chip8emu.ui.Chip8Beep import Chip8Beep
 
 
-ROM_RESOURCE_PATH: str = 'chip8emu/roms'
+ROM_RESOURCE_PATH:        str = 'chip8emu/roms'
+MIN_CYCLES_PER_TICK:      int = 1
+FALLBACK_CYCLES_PER_TICK: int = 10
 
 
 class Chip8UIScreen(Screen):
@@ -67,17 +71,17 @@ class Chip8UIScreen(Screen):
 
     fileItems = [
 
-        MenuItem(text="Load", command="processLoad"),
-        MenuItem(text="Exit", command="processExit"),
+        MenuItem(text='Load', command='processLoad'),
+        MenuItem(text='Exit', command='processExit'),
     ]
 
     helpItems = [
-        MenuItem(text="About", command="processAbout"),
-        MenuItem(text="Help",  command="processHelp"),
+        MenuItem(text='About', command='processAbout'),
+        MenuItem(text='Help',  command='processHelp'),
     ]
 
-    fileMenu: Menu = Menu(title="File", items=fileItems)
-    helpMenu: Menu = Menu(title="Help", items=helpItems)
+    fileMenu: Menu = Menu(title='File', items=fileItems)
+    helpMenu: Menu = Menu(title='Help', items=helpItems)
 
     def __init__(self, theShell: Shell, theSurface: Surface):
         """
@@ -94,7 +98,8 @@ class Chip8UIScreen(Screen):
 
         self.surface: Surface = theSurface
         self.logger:  Logger = getLogger(__name__)
-        self.chip8:   Chip8 = Chip8()
+        self.chip8:         Chip8              = Chip8()
+        self.configuration: Chip8Configuration = Chip8Configuration()
 
         fullFileName:       str = self._findFont('MonoFonto.ttf')
         self.internalsFont: Font = Font(fullFileName, 13)
@@ -128,7 +133,7 @@ class Chip8UIScreen(Screen):
         registerStackDisp: Row = Row([registerDisp, stackDisp, instrDisp], align='b', **self.rowColumnAttrs)
 
         contentAttrs = {
-            "align": "l",
+            'align': 'l',
             'expand': 0,
             'bg_color': Theme.LAMAS_MEDIUM_BLUE,
             'margin': 1,
@@ -136,41 +141,44 @@ class Chip8UIScreen(Screen):
         }
         contents = Column([framedMenuBar, chip8Screen, internalsDisp, registerStackDisp], **contentAttrs)
 
-        self.logger.debug(f"Menu bar size: {framedMenuBar.size}, shell width: {self.shell.width}")
+        self.logger.debug(f'Menu bar size: {framedMenuBar.size}, shell width: {self.shell.width}')
         self.add(contents)
 
-    def timer_event(self, theEvent: Event):
+    def timer_event(self, event: Event):
         """
         The shell set this up to be called at the CHIP8 60Hz rate;
         So here we will
-         * emulate a CPU cycle
+         * emulate up to cyclesPerTick CPU cycles (stopping early while waiting for a key press)
          * decrement both the CHIP 8 delay timer and the sound timer
 
         Args:
-            theEvent:
+            event:
 
         """
         # clock          = Clock()
         # milliseconds   = clock.tick(1000)         # milliseconds passed since last frame; needs to agree witH Chip8UIShell value
         # self.logger.info(f"milliseconds: {milliseconds}")
-        milliseconds: float = theEvent.dict['time']
+        milliseconds: float = event.dict['time']
         seconds:      float = milliseconds/1000
-        self.logger.debug(f"seconds: {seconds:5.3f}")
+        self.logger.debug(f'seconds: {seconds:5.3f}')
         try:
             if self.chip8.romLoaded is True:
-                if self.chip8.isCPUWaitingForKeyPress() is False:
+                cyclesPerTick: int = self._getCyclesPerTick()
+                for _ in range(cyclesPerTick):
+                    if self.chip8.isCPUWaitingForKeyPress() is True:
+                        break
                     self.chip8.emulateSingleCpuCycle()
                 self.chip8.decrementDelayTimer()
                 self.chip8.decrementSoundTimer()
                 if self.chip8.soundTimer == 0:
                     self.note.stop()
         except (UnknownInstructionError, InvalidIndexRegisterValue, UnKnownSpecialRegistersSubOpCode) as e:
-            self.logger.error(f"Chip 8 failure: {e}")
-            self.logger.error(f"Chip Dump:\n {self.chip8}")
+            self.logger.error(f'Chip 8 failure: {e}')
+            self.logger.error(f'Chip Dump:\n {self.chip8}')
             self.chip8.debugPrintMemory = True
             self.logger.error(f'                        MEMORY DUMP')
             self.logger.error(f'____________________________________________________________________')
-            self.chip8._debugPrintMemory(startByteNbr=0, nBytes=len(self.chip8.memory))
+            self.chip8.dumpMemory(startByteNbr=0, nBytes=len(self.chip8.memory))
 
             self.shell.quit()
 
@@ -185,10 +193,10 @@ class Chip8UIScreen(Screen):
             theKeyEvent:  The PyGame key event
         """
         pressedKey: Chip8KeyPadKeys = Chip8KeyPadKeys.toEnum(theKeyEvent.key)
-        self.logger.debug(f"key down: {pressedKey.value:X}")
+        self.logger.debug(f'key down: {pressedKey.value:X}')
         if pressedKey != Chip8KeyPadKeys.UNSUPPORTED:
             self.chip8.keypad.keyDown(pressedKey)
-            self.logger.debug(f"keypad: {self.chip8.keypad}")
+            self.logger.debug(f'keypad: {self.chip8.keypad}')
             if self.chip8.keyPressData.waitingForKey is True:
                 self.chip8.setKeyPressed(pressedKey)
 
@@ -197,10 +205,10 @@ class Chip8UIScreen(Screen):
     def key_up(self, theKeyEvent: Event):
 
         releasedKey: Chip8KeyPadKeys = Chip8KeyPadKeys.toEnum(theKeyEvent.key)
-        self.logger.debug(f"key up: {releasedKey.value:X}")
+        self.logger.debug(f'key up: {releasedKey.value:X}')
         if releasedKey != Chip8KeyPadKeys.UNSUPPORTED:
             self.chip8.keypad.keyUp(releasedKey)
-            self.logger.debug(f"keypad: {self.chip8.keypad}")
+            self.logger.debug(f'keypad: {self.chip8.keypad}')
             self.note.stop()
 
     def processLoad_cmd(self):
@@ -208,7 +216,7 @@ class Chip8UIScreen(Screen):
         romDir: str = str(
             ResourceManager.computeResourcePath(
                 resourcePath=ROM_RESOURCE_PATH,
-                packageName=Chip8.ROM_PKG,
+                packageName=ROM_PKG,
             )
         )
         path = request_old_filename(directory=romDir)
@@ -220,7 +228,7 @@ class Chip8UIScreen(Screen):
         self.chip8.loadROM(theFilename=fName)
 
     def processExit_cmd(self):
-        self.logger.info("Executed exit item command")
+        self.logger.info('Executed exit item command')
         self.shell.quit()
 
     def processAbout_cmd(self):
@@ -229,7 +237,7 @@ class Chip8UIScreen(Screen):
         self.logger.info(f'response: {response}')
 
     def processHelp_cmd(self):
-        self.logger.info("Executed help item command")
+        self.logger.info('Executed help item command')
 
     def makeCpuInternalsDisplay(self) -> Row:
 
@@ -276,7 +284,7 @@ class Chip8UIScreen(Screen):
 
     def makeStackDisplay(self) -> Column:
 
-        stackLabel: Label   = Label("Stack", **self.labelAttrs)
+        stackLabel: Label   = Label('Stack', **self.labelAttrs)
         stackBox:   Chip8UIStack = Chip8UIStack(theChipStack=self.chip8.stack)
 
         stackContainer: Column = Column([stackLabel, stackBox], **self.rowColumnAttrs)
@@ -284,7 +292,7 @@ class Chip8UIScreen(Screen):
 
     def makeInstructionListDisplay(self) -> Column:
 
-        instrLabel: Label   = Label("Instructions", **self.labelAttrs)
+        instrLabel: Label   = Label('Instructions', **self.labelAttrs)
         instrBox:   Chip8UIInstructionList = Chip8UIInstructionList(instructionList=self.chip8.instructionList)
 
         instrContainer: Column = Column([instrLabel, instrBox], **self.rowColumnAttrs)
@@ -308,3 +316,22 @@ class Chip8UIScreen(Screen):
 
         self.logger.debug(f'The full file name: {fileName}')
         return fileName
+
+    def _getCyclesPerTick(self) -> int:
+        """
+        Read and validate cyclesPerTick from configuration.
+
+        Returns:
+            A cycle count guaranteed to be at least MIN_CYCLES_PER_TICK.
+        """
+        try:
+            cyclesPerTick: int = self.configuration.cyclesPerTick
+        except (AssertionError, ValueError) as configError:
+            self.logger.warning(f'Invalid cyclesPerTick configuration ({configError}); using {FALLBACK_CYCLES_PER_TICK}')
+            return FALLBACK_CYCLES_PER_TICK
+
+        if cyclesPerTick < MIN_CYCLES_PER_TICK:
+            self.logger.warning(f'cyclesPerTick must be >= {MIN_CYCLES_PER_TICK}; clamping {cyclesPerTick} to {MIN_CYCLES_PER_TICK}')
+            return MIN_CYCLES_PER_TICK
+
+        return cyclesPerTick

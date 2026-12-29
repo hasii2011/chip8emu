@@ -12,7 +12,8 @@ from pygame import draw
 from albow.core.ui.Widget import Widget
 from albow.themes.Theme import Theme
 
-from chip8emu.Chip8 import Chip8
+from chip8emu.Chip8 import VIRTUAL_SCREEN_ROW
+
 POLYGON_BORDER_WIDTH: int = 2
 
 CHIP8_SPRITE = List[int]
@@ -92,13 +93,13 @@ class Chip8Screen(Widget):
     WIDTH:        int = 64
     HEIGHT:       int = 32
 
-    def __init__(self, virtualScreen: List[Chip8.VIRTUAL_SCREEN_ROW], **attrs):
+    def __init__(self, virtualScreen: List[VIRTUAL_SCREEN_ROW], **attrs):
 
         self.border_width = 1
         self.border_color = Theme.WHITE
         self.bg_color     = Theme.BLACK
 
-        self.virtualScreen: List[Chip8.VIRTUAL_SCREEN_ROW] = virtualScreen
+        self.virtualScreen: List[VIRTUAL_SCREEN_ROW] = virtualScreen
         super().__init__(**attrs)
 
         self.logger: Logger = getLogger(__name__)
@@ -124,7 +125,7 @@ class Chip8Screen(Widget):
         # polygon(surface, (255, 128, 0),   self.points, POLYGON_BORDER_WIDTH)
         # self.animate()
         for yCoord in range(Chip8Screen.HEIGHT):
-            virtualRow: Chip8.VIRTUAL_SCREEN_ROW = self.virtualScreen[yCoord]
+            virtualRow: VIRTUAL_SCREEN_ROW = self.virtualScreen[yCoord]
             for xCoord in range(Chip8Screen.WIDTH):
                 if virtualRow[xCoord] == 1:
                     self.draw_pixel(surface, x_pos=xCoord, y_pos=yCoord, pixel_color=1)

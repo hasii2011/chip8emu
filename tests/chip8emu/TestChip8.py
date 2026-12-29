@@ -5,7 +5,21 @@ from unittest import main as unitTestMain
 
 from tests.chip8emu.BaseTest import BaseTest
 
+from chip8emu.Chip8 import BIT_MASKS
+from chip8emu.Chip8 import BYTES_PER_SPRITE
 from chip8emu.Chip8 import Chip8
+from chip8emu.Chip8 import INSTRUCTION_SIZE
+from chip8emu.Chip8 import MEMORY_SIZE
+from chip8emu.Chip8 import NUM_SPRITES
+from chip8emu.Chip8 import PROGRAM_START_ADDRESS
+from chip8emu.Chip8 import SPRITES
+from chip8emu.Chip8 import SPRITE_0
+from chip8emu.Chip8 import SPRITE_6
+from chip8emu.Chip8 import SPRITE_F
+from chip8emu.Chip8 import SPRITE_START_ADDRESS
+from chip8emu.Chip8 import VIRTUAL_HEIGHT
+from chip8emu.Chip8 import VIRTUAL_SCREEN_ROW
+from chip8emu.Chip8 import VIRTUAL_WIDTH
 from chip8emu.keyboard.Chip8KeyPadKeys import Chip8KeyPadKeys
 from chip8emu.Chip8RegisterName import Chip8RegisterName
 from chip8emu.Chip8SpriteType import Chip8SpriteType
@@ -82,11 +96,11 @@ class TestChip8(BaseTest):
         self.chip8.registers.setValue(Chip8RegisterName.VA, Chip8.generateRandomByte())
         self.chip8.registers.setValue(Chip8RegisterName.VC, Chip8.generateRandomByte())
 
-        self.chip8.indexRegister = Chip8.PROGRAM_START_ADDRESS + 100
+        self.chip8.indexRegister = PROGRAM_START_ADDRESS + 100
         self.chip8.soundTimer    = 0x20
         self.chip8.delayTimer    = 0x40
         for x in range(TestChip8.TEST_STACK_DEPTH):
-            self.chip8.stack.push(Chip8.PROGRAM_START_ADDRESS + self.chip8.generateRandomByte())
+            self.chip8.stack.push(PROGRAM_START_ADDRESS + self.chip8.generateRandomByte())
         self.chip8.fetchInstruction()
 
         self.logger.info(f'{self.chip8.__repr__()}')
@@ -109,7 +123,7 @@ class TestChip8(BaseTest):
         self.assertEqual(0, self.chip8.indexRegister, 'Index register not reset')
         self.assertEqual(0, self.chip8.delayTimer, 'Delay timer not reset')
         self.assertEqual(0, self.chip8.soundTimer, 'Sound timer not reset')
-        self.assertEqual(Chip8.PROGRAM_START_ADDRESS, self.chip8.pc, 'Program counter not reset')
+        self.assertEqual(PROGRAM_START_ADDRESS, self.chip8.pc, 'Program counter not reset')
         self.assertEqual(0, self.chip8.instruction, 'Current instruction not cleared')
         self.assertEqual(0, self.chip8.instructionCount, 'Instruction count diagnostic not reset')
         self.assertFalse(self.chip8.isCPUWaitingForKeyPress(), 'CPU has not been properly reset')
@@ -129,21 +143,21 @@ class TestChip8(BaseTest):
         #
         # Check that virtual screen has been cleared
         #
-        for yCoord in range(0, Chip8.VIRTUAL_HEIGHT):
-            currentVirtualScreenRow: Chip8.VIRTUAL_SCREEN_ROW = self.chip8.virtualScreen[yCoord]
-            for xCoord in range(0, Chip8.VIRTUAL_WIDTH):
+        for yCoord in range(0, VIRTUAL_HEIGHT):
+            currentVirtualScreenRow: VIRTUAL_SCREEN_ROW = self.chip8.virtualScreen[yCoord]
+            for xCoord in range(0, VIRTUAL_WIDTH):
                 self.assertTrue(currentVirtualScreenRow[xCoord] == 0, f'Pixel at ({xCoord},{yCoord}) is not cleared')
         #
         # Check that memory is cleared
         #
-        for x in range(Chip8.PROGRAM_START_ADDRESS, Chip8.MEMORY_SIZE):
+        for x in range(PROGRAM_START_ADDRESS, MEMORY_SIZE):
             self.assertTrue(self.chip8.memory[x] == 0, f'memory at byte 0x{x:04X} is not clear')
 
     def testCallSubroutine(self):
         """
             CALL = 0x2000   # 2nnn;     Call subroutine at location nnn
         """
-        self.chip8.pc = Chip8.PROGRAM_START_ADDRESS + 0x100
+        self.chip8.pc = PROGRAM_START_ADDRESS + 0x100
         self.chip8.stack.empty()
 
         instruction: int = 0x2200
@@ -162,7 +176,7 @@ class TestChip8(BaseTest):
         #
         # The PC is already pointing to the next address when the Call op is executed; That is where we want to return
         #
-        expectedTopOfStackValue: int = Chip8.PROGRAM_START_ADDRESS + 0x100 + Chip8.INSTRUCTION_SIZE
+        expectedTopOfStackValue: int = PROGRAM_START_ADDRESS + 0x100 + INSTRUCTION_SIZE
         actualTopOfStackValue:   int = self.chip8.stack.peek()
         self.assertEqual(expectedTopOfStackValue, actualTopOfStackValue, 'PC not correctly stored on stack')
 
@@ -196,11 +210,11 @@ class TestChip8(BaseTest):
         instruction = 0x3C0c
         lit = 0x0c
 
-        self.chip8.pc = Chip8.PROGRAM_START_ADDRESS
+        self.chip8.pc = PROGRAM_START_ADDRESS
         self.chip8.registers.setValue(v=Chip8RegisterName.VC, newValue=lit)
 
         self.chip8.emulateSingleCpuCycle(instruction)
-        expectedPC: int = Chip8.PROGRAM_START_ADDRESS + (Chip8.INSTRUCTION_SIZE * 2)
+        expectedPC: int = PROGRAM_START_ADDRESS + (INSTRUCTION_SIZE * 2)
 
         self.assertEqual(expectedPC, self.chip8.pc, "Did not correctly skip next instruction")
 
@@ -209,11 +223,11 @@ class TestChip8(BaseTest):
         instruction = 0x3C0c
         lit = 0x0c
 
-        self.chip8.pc = Chip8.PROGRAM_START_ADDRESS
+        self.chip8.pc = PROGRAM_START_ADDRESS
         self.chip8.registers.setValue(v=Chip8RegisterName.VC, newValue=lit+1)
 
         self.chip8.emulateSingleCpuCycle(instruction)
-        expectedPC: int = Chip8.PROGRAM_START_ADDRESS + Chip8.INSTRUCTION_SIZE
+        expectedPC: int = PROGRAM_START_ADDRESS + INSTRUCTION_SIZE
 
         self.assertEqual(expectedPC, self.chip8.pc, "incorrectly skipped next instruction")
 
@@ -222,11 +236,11 @@ class TestChip8(BaseTest):
         instruction = 0x4C0c
         lit = 0x0f
 
-        self.chip8.pc = Chip8.PROGRAM_START_ADDRESS
+        self.chip8.pc = PROGRAM_START_ADDRESS
         self.chip8.registers.setValue(v=Chip8RegisterName.VC, newValue=lit+1)
 
         self.chip8.emulateSingleCpuCycle(instruction)
-        expectedPC: int = Chip8.PROGRAM_START_ADDRESS + (Chip8.INSTRUCTION_SIZE * 2)
+        expectedPC: int = PROGRAM_START_ADDRESS + (INSTRUCTION_SIZE * 2)
 
         self.assertEqual(expectedPC, self.chip8.pc, "Did not skip next instruction")
 
@@ -237,23 +251,23 @@ class TestChip8(BaseTest):
         instruction = 0x4C0c
         lit = 0x0c
 
-        self.chip8.pc = Chip8.PROGRAM_START_ADDRESS
+        self.chip8.pc = PROGRAM_START_ADDRESS
         self.chip8.registers.setValue(v=Chip8RegisterName.VC, newValue=lit)
 
         self.chip8.emulateSingleCpuCycle(instruction)
-        expectedPC: int = Chip8.PROGRAM_START_ADDRESS + Chip8.INSTRUCTION_SIZE
+        expectedPC: int = PROGRAM_START_ADDRESS + INSTRUCTION_SIZE
 
         self.assertEqual(expectedPC, self.chip8.pc, "Should not skip next instruction")
 
     def testSkipBasedOnRegisterToRegisterEqual(self):
 
         instruction = 0x55C0
-        self.chip8.pc = Chip8.PROGRAM_START_ADDRESS
+        self.chip8.pc = PROGRAM_START_ADDRESS
         self.chip8.registers.setValue(v=Chip8RegisterName.V5, newValue=0x04)
         self.chip8.registers.setValue(v=Chip8RegisterName.VC, newValue=0x04)
 
         self.chip8.emulateSingleCpuCycle(instruction)
-        expectedPC: int = Chip8.PROGRAM_START_ADDRESS + (Chip8.INSTRUCTION_SIZE * 2)
+        expectedPC: int = PROGRAM_START_ADDRESS + (INSTRUCTION_SIZE * 2)
 
         self.assertEqual(expectedPC, self.chip8.pc, "Should skip next instruction")
 
@@ -262,12 +276,12 @@ class TestChip8(BaseTest):
             V5 != VC
         """
         instruction = 0x55C0
-        self.chip8.pc = Chip8.PROGRAM_START_ADDRESS
+        self.chip8.pc = PROGRAM_START_ADDRESS
         self.chip8.registers.setValue(v=Chip8RegisterName.V5, newValue=0x04)
         self.chip8.registers.setValue(v=Chip8RegisterName.VC, newValue=0x0F)
 
         self.chip8.emulateSingleCpuCycle(instruction)
-        expectedPC: int = Chip8.PROGRAM_START_ADDRESS + Chip8.INSTRUCTION_SIZE
+        expectedPC: int = PROGRAM_START_ADDRESS + INSTRUCTION_SIZE
 
         self.assertEqual(expectedPC, self.chip8.pc, "Should not skip next instruction")
 
@@ -435,7 +449,7 @@ class TestChip8(BaseTest):
         9xy0; SNER Vx, Vy;    Skip next instruction if Vx != Vy
         """
         instruction: int = 0x9670
-        self.chip8.pc = Chip8.PROGRAM_START_ADDRESS + 0xFE
+        self.chip8.pc = PROGRAM_START_ADDRESS + 0xFE
 
         self.logger.info(f"pc Before: {self.chip8.pc:X}")
         self.chip8.registers.setValue(v=Chip8RegisterName.V6, newValue=0xCC)
@@ -443,7 +457,7 @@ class TestChip8(BaseTest):
 
         self.chip8.emulateSingleCpuCycle(instruction)
 
-        expectedPC: int = Chip8.PROGRAM_START_ADDRESS + 0xFE + (Chip8.INSTRUCTION_SIZE * 2)
+        expectedPC: int = PROGRAM_START_ADDRESS + 0xFE + (INSTRUCTION_SIZE * 2)
 
         self.logger.info(f"pc After: {self.chip8.pc:X}")
 
@@ -451,7 +465,7 @@ class TestChip8(BaseTest):
 
     def testSkipIfRegisterNotEqualToRegisterFailSkip(self):
         instruction: int = 0x9670
-        nonIncrementedAddress: int = Chip8.PROGRAM_START_ADDRESS + 0xFE
+        nonIncrementedAddress: int = PROGRAM_START_ADDRESS + 0xFE
         self.chip8.pc = nonIncrementedAddress
 
         self.logger.info(f"pc Before: {self.chip8.pc:X}")
@@ -463,7 +477,7 @@ class TestChip8(BaseTest):
         #
         # The PC however does increment to the next instruction, not past it
         #
-        expectedPC: int = nonIncrementedAddress + Chip8.INSTRUCTION_SIZE
+        expectedPC: int = nonIncrementedAddress + INSTRUCTION_SIZE
 
         self.logger.info(f"pc After: {self.chip8.pc:X}")
 
@@ -494,7 +508,7 @@ class TestChip8(BaseTest):
         """
         instruction: int = 0xB123
 
-        self.chip8.pc = Chip8.PROGRAM_START_ADDRESS
+        self.chip8.pc = PROGRAM_START_ADDRESS
         self.chip8.registers.setValue(v=Chip8RegisterName.V0, newValue=0x123)
 
         self.logger.info(f"pc Before: {self.chip8.pc:X}")
@@ -599,7 +613,7 @@ class TestChip8(BaseTest):
 
         self.chip8.emulateSingleCpuCycle(instruction)
 
-        expectedValue: int = Chip8.SPRITE_START_ADDRESS + (spriteDigit * Chip8.BYTES_PER_SPRITE)
+        expectedValue: int = SPRITE_START_ADDRESS + (spriteDigit * BYTES_PER_SPRITE)
         actualValue:   int = self.chip8.indexRegister
 
         self.assertEqual(expectedValue, actualValue, f"Index register does not point to sprite {spriteDigit}")
@@ -642,11 +656,11 @@ class TestChip8(BaseTest):
         self.chip8.indexRegister = TestChip8.REGISTER_STORE_ADDRESS
         instruction: int = 0xF355
         self.chip8.debugPrintMemory = True
-        self.chip8._debugPrintMemory(startByteNbr=TestChip8.REGISTER_STORE_ADDRESS, nBytes=8)
+        self.chip8.dumpMemory(startByteNbr=TestChip8.REGISTER_STORE_ADDRESS, nBytes=8)
 
         self.chip8.emulateSingleCpuCycle(instruction)
 
-        self.chip8._debugPrintMemory(startByteNbr=TestChip8.REGISTER_STORE_ADDRESS, nBytes=8)
+        self.chip8.dumpMemory(startByteNbr=TestChip8.REGISTER_STORE_ADDRESS, nBytes=8)
 
         self.chip8.indexRegister = TestChip8.REGISTER_STORE_ADDRESS
         expectedValue: int = TestChip8.REGISTER_STORE_VALUE
@@ -677,7 +691,7 @@ class TestChip8(BaseTest):
 
     def testChipInitialization(self):
 
-        self.assertEqual(self.chip8.pc, Chip8.PROGRAM_START_ADDRESS, "Initial Program Counter is bad")
+        self.assertEqual(self.chip8.pc, PROGRAM_START_ADDRESS, "Initial Program Counter is bad")
         self.logger.info(f"Program counter correctly initialized")
         self.assertEqual(self.chip8.delayTimer, 0, "Delay timer should start at zero")
         self.logger.info(f"Delay timer correctly initialized")
@@ -711,13 +725,13 @@ class TestChip8(BaseTest):
 
     def testLoadSprites(self):
 
-        spriteLen: int = len(Chip8.SPRITE_0)
-        startAddress: int = Chip8.SPRITE_START_ADDRESS
+        spriteLen: int = len(SPRITE_0)
+        startAddress: int = SPRITE_START_ADDRESS
 
-        self.chip8._debugPrintMemory(startByteNbr=startAddress, nBytes=(len(Chip8.SPRITES) * spriteLen), bytesPerRow=spriteLen)
+        self.chip8.dumpMemory(startByteNbr=startAddress, nBytes=(len(SPRITES) * spriteLen), bytesPerRow=spriteLen)
 
         memAddress: int = startAddress
-        for spriteByte in Chip8.SPRITE_0:
+        for spriteByte in SPRITE_0:
             expectedValue: int = spriteByte
             actualValue:   int = self.chip8.memory[memAddress]
             self.assertEqual(expectedValue, actualValue, "Sprite not correctly copied")
@@ -729,11 +743,11 @@ class TestChip8(BaseTest):
 
         """
 
-        self.chip8.indexRegister = Chip8.SPRITE_START_ADDRESS + ((Chip8.NUM_SPRITES - 1) * Chip8.BYTES_PER_SPRITE)
+        self.chip8.indexRegister = SPRITE_START_ADDRESS + ((NUM_SPRITES - 1) * BYTES_PER_SPRITE)
 
         xCoord: int = 0
         yCoord: int = 0
-        nBytes: int = len(Chip8.SPRITE_F)
+        nBytes: int = len(SPRITE_F)
         startAddress: int = self.chip8.indexRegister
 
         self.chip8.drawOnVirtualScreen(xCoord=xCoord, yCoord=yCoord, nBytes=nBytes)
@@ -746,11 +760,11 @@ class TestChip8(BaseTest):
         Slightly more complicated; Draw in middle of screen
 
         """
-        self.chip8.indexRegister = Chip8.SPRITE_START_ADDRESS
+        self.chip8.indexRegister = SPRITE_START_ADDRESS
 
-        xCoord: int = Chip8.VIRTUAL_WIDTH//2
-        yCoord: int  = Chip8.VIRTUAL_HEIGHT // 2
-        nBytes: int = len(Chip8.SPRITE_0)
+        xCoord: int = VIRTUAL_WIDTH//2
+        yCoord: int  = VIRTUAL_HEIGHT // 2
+        nBytes: int = len(SPRITE_0)
 
         startAddress: int = self.chip8.indexRegister
 
@@ -762,12 +776,12 @@ class TestChip8(BaseTest):
         """
         Draw on upper right-hand corner
         """
-        xCoord: int = Chip8.VIRTUAL_WIDTH - 2
+        xCoord: int = VIRTUAL_WIDTH - 2
         yCoord: int = 0
-        nBytes: int = len(Chip8.SPRITE_6)
+        nBytes: int = len(SPRITE_6)
 
         spriteDigit:        int = Chip8SpriteType.SPRITE_6.value
-        spriteStartAddress: int = Chip8.SPRITE_START_ADDRESS + (spriteDigit * Chip8.BYTES_PER_SPRITE)
+        spriteStartAddress: int = SPRITE_START_ADDRESS + (spriteDigit * BYTES_PER_SPRITE)
 
         self.chip8.indexRegister = spriteStartAddress
 
@@ -787,10 +801,10 @@ class TestChip8(BaseTest):
         Draw on the lower left-hand corner
         """
         xCoord: int = 0
-        yCoord: int = Chip8.VIRTUAL_HEIGHT - 2
-        nBytes: int = len(Chip8.SPRITE_6)
+        yCoord: int = VIRTUAL_HEIGHT - 2
+        nBytes: int = len(SPRITE_6)
         spriteDigit:        int = Chip8SpriteType.SPRITE_6.value
-        spriteStartAddress: int = Chip8.SPRITE_START_ADDRESS + (spriteDigit * Chip8.BYTES_PER_SPRITE)
+        spriteStartAddress: int = SPRITE_START_ADDRESS + (spriteDigit * BYTES_PER_SPRITE)
 
         self.chip8.indexRegister = spriteStartAddress
 
@@ -802,7 +816,7 @@ class TestChip8(BaseTest):
         Skip next instruction if key with the value of Vx is pressed
         """
         self.chip8.keypad.keyDown(Chip8KeyPadKeys.C)
-        expectedPC: int = self.chip8.PROGRAM_START_ADDRESS + (Chip8.INSTRUCTION_SIZE * 2)
+        expectedPC: int = PROGRAM_START_ADDRESS + (INSTRUCTION_SIZE * 2)
 
         self._setupAndExecuteKeyPressedTest(expectedPC, 'CPU did not properly increment the PC')
 
@@ -814,7 +828,7 @@ class TestChip8(BaseTest):
         Key is not pressed
         """
         self.chip8.keypad.keyUp(Chip8KeyPadKeys.C)
-        expectedPC: int = self.chip8.PROGRAM_START_ADDRESS + Chip8.INSTRUCTION_SIZE
+        expectedPC: int = PROGRAM_START_ADDRESS + INSTRUCTION_SIZE
 
         self._setupAndExecuteKeyPressedTest(expectedPC, 'CPU should not increment PC past next instruction')
 
@@ -824,13 +838,13 @@ class TestChip8(BaseTest):
         Skip next instruction if key with the value of Vx is not pressed
         """
         self.chip8.keypad.keyUp(Chip8KeyPadKeys.A)      # Key is NOT pressed
-        expectedPC: int = Chip8.PROGRAM_START_ADDRESS + (Chip8.INSTRUCTION_SIZE * 2)
+        expectedPC: int = PROGRAM_START_ADDRESS + (INSTRUCTION_SIZE * 2)
 
         self._setupAndExecuteKeyNotPressedTest(expectedPC, 'PC should have skipped next instruction')
 
     def testSkipNextVxDependingOnKeyNotPressedFail(self):
         self.chip8.keypad.keyDown(Chip8KeyPadKeys.A)      # Key IS pressed
-        expectedPC: int = Chip8.PROGRAM_START_ADDRESS + Chip8.INSTRUCTION_SIZE
+        expectedPC: int = PROGRAM_START_ADDRESS + INSTRUCTION_SIZE
 
         self._setupAndExecuteKeyNotPressedTest(expectedPC, 'PC should NOT have skipped next instruction')
 
@@ -853,7 +867,7 @@ class TestChip8(BaseTest):
 
     def _setupAndExecuteKeyNotPressedTest(self, expectedPC: int, failureMessage: str):
         instruction: int = 0xEAA1
-        self.chip8.pc = self.chip8.PROGRAM_START_ADDRESS
+        self.chip8.pc = PROGRAM_START_ADDRESS
         self.chip8.registers.setValue(v=Chip8RegisterName.VA, newValue=Chip8KeyPadKeys.A.value)
 
         self.chip8.emulateSingleCpuCycle(instruction)
@@ -864,7 +878,7 @@ class TestChip8(BaseTest):
 
     def _setupAndExecuteKeyPressedTest(self, expectedPC: int, failureMessage: str):
 
-        self.chip8.pc = self.chip8.PROGRAM_START_ADDRESS
+        self.chip8.pc = PROGRAM_START_ADDRESS
         instruction: int = 0xE99E
         self.chip8.registers.setValue(v=Chip8RegisterName.V9, newValue=Chip8KeyPadKeys.C.value)
         self.chip8.emulateSingleCpuCycle(instruction)
@@ -876,16 +890,16 @@ class TestChip8(BaseTest):
 
         readY: int = yCoord
         for byteNum in range(nBytes):
-            cvRow: Chip8.VIRTUAL_SCREEN_ROW = self.chip8.virtualScreen[readY]
+            cvRow: VIRTUAL_SCREEN_ROW = self.chip8.virtualScreen[readY]
             self.logger.info(f"cvRow: {cvRow}")
             spriteByte: int = self.chip8.memory[startAddress + byteNum]
             self.logger.info(f"spriteByte: {spriteByte:X}")
 
             readX: int = xCoord
             for bitNum in range(8):
-                maskedSpriteBit: int = spriteByte & Chip8.BIT_MASKS[bitNum]
+                maskedSpriteBit: int = spriteByte & BIT_MASKS[bitNum]
                 spriteBit = maskedSpriteBit >> (7 - bitNum)
-                if readX > (Chip8.VIRTUAL_WIDTH - 1):
+                if readX > (VIRTUAL_WIDTH - 1):
                     readX = 0
                 bitFromScreen: int = cvRow[readX]
                 readX += 1
@@ -931,10 +945,10 @@ class TestChip8(BaseTest):
         self.assertEqual(expectedValue, actualValue, "Delay timer incorrectly set")
 
     def _drawOnScreenForResetCpuTest(self):
-        self.chip8.indexRegister = Chip8.SPRITE_START_ADDRESS + ((Chip8.NUM_SPRITES - 1) * Chip8.BYTES_PER_SPRITE)
-        xCoord: int = Chip8.VIRTUAL_WIDTH // 2
-        yCoord: int = Chip8.VIRTUAL_HEIGHT // 2
-        nBytes: int = len(Chip8.SPRITE_F)
+        self.chip8.indexRegister = SPRITE_START_ADDRESS + ((NUM_SPRITES - 1) * BYTES_PER_SPRITE)
+        xCoord: int = VIRTUAL_WIDTH // 2
+        yCoord: int = VIRTUAL_HEIGHT // 2
+        nBytes: int = len(SPRITE_F)
         self.chip8.drawOnVirtualScreen(xCoord=xCoord, yCoord=yCoord, nBytes=nBytes)
 
 

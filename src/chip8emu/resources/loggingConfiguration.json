@@ -8,7 +8,12 @@
         "chip8Simple": {
             "format": "%(asctime)s.%(msecs)03d %(levelname)s %(module)s %(message)s",
             "datefmt" : "%H:%M:%S"
+        },
+        "bestFormat": {
+            "format": "%(asctime)s.%(msecs)03d %(levelname)-6s %(name)-15s - %(message)s",
+            "datefmt": "%Y-%m-%d %H:%M:%S"
         }
+
     },
     "handlers": {
         "consoleHandler": {
@@ -16,11 +21,16 @@
             "formatter": "chip8Simple",
             "stream":     "ext://sys.stdout"
         },
-        "fileHandler": {
-            "class":     "logging.FileHandler",
-            "formatter": "chip8Simple",
-            "filename":  "chip8.log"
+        "rotatingFileHandler": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "formatter": "bestFormat",
+            "filename": "/tmp/chip8.log",
+            "mode": "a",
+            "maxBytes": 81920,
+            "backupCount": 5,
+            "encoding": "utf-8"
         }
+
     },
     "loggers": {
         "root": {
@@ -29,7 +39,7 @@
         },
         "chip8emu": {
             "level":     "INFO",
-            "handlers":  ["consoleHandler"],
+            "handlers":  ["rotatingFileHandler"],
             "propagate": false
         },
         "Chip8Main": {

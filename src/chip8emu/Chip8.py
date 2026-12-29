@@ -33,91 +33,93 @@ from chip8emu.errors.UnKnownSpecialRegistersSubOpCode import UnKnownSpecialRegis
 from chip8emu.errors.UnknownKeyPressedOpSubOpCode import UnknownKeyPressedOpSubOpCode
 
 
+MEMORY_SIZE: int = 4096             # in bytes
+ROM_PKG:     str = 'chip8emu.roms'
+#
+# from http://www.multigesture.net/articles/how-to-write-an-emulator-chip-8-interpreter/
+#
+SPRITE_START_ADDRESS:  int = 0x50
+PROGRAM_START_ADDRESS: int = 0x200
+INSTRUCTION_SIZE:      int = 2       # in bytes
+
+LOC_JMP_MASK:    int = 0x0FFF
+MAX_IDX_REG_VAL: int = 0x0FFF
+
+CPU_CYCLE: int = 1000 // 60
+
+VIRTUAL_WIDTH:  int = 64
+VIRTUAL_HEIGHT: int = 32
+
+BIT0_MASK: int = 0x80
+BIT1_MASK: int = 0x40
+BIT2_MASK: int = 0x20
+BIT3_MASK: int = 0x10
+BIT4_MASK: int = 0x08
+BIT5_MASK: int = 0x04
+BIT6_MASK: int = 0x02
+BIT7_MASK: int = 0x01
+
+BIT_MASKS: List[int] = [BIT0_MASK, BIT1_MASK, BIT2_MASK, BIT3_MASK, BIT4_MASK, BIT5_MASK, BIT6_MASK, BIT7_MASK]
+
+VIRTUAL_SCREEN_ROW = List[int]
+
+NUM_SPRITES:      int = 16
+BYTES_PER_SPRITE: int = 5
+
+CHIP8_SPRITE = List[int]
+SPRITE_0: CHIP8_SPRITE = [0xF0, 0x90, 0x90, 0x90, 0xF0]   # 0
+SPRITE_1: CHIP8_SPRITE = [0x20, 0x60, 0x20, 0x20, 0x70]   # 1
+SPRITE_2: CHIP8_SPRITE = [0xF0, 0x10, 0xF0, 0x80, 0xF0]   # 2
+SPRITE_3: CHIP8_SPRITE = [0xF0, 0x10, 0xF0, 0x10, 0xF0]   # 3
+SPRITE_4: CHIP8_SPRITE = [0x90, 0x90, 0xF0, 0x10, 0x10]   # 4
+SPRITE_5: CHIP8_SPRITE = [0xF0, 0x80, 0xF0, 0x10, 0xF0]   # 5
+SPRITE_6: CHIP8_SPRITE = [0xF0, 0x80, 0xF0, 0x90, 0xF0]   # 6
+SPRITE_7: CHIP8_SPRITE = [0xF0, 0x10, 0x20, 0x40, 0x50]   # 7
+SPRITE_8: CHIP8_SPRITE = [0xF0, 0x90, 0xF0, 0x90, 0xF0]   # 8
+SPRITE_9: CHIP8_SPRITE = [0xF0, 0x90, 0xF0, 0x10, 0xF0]   # 9
+SPRITE_A: CHIP8_SPRITE = [0xF0, 0x90, 0xF0, 0x90, 0x90]   # A
+SPRITE_B: CHIP8_SPRITE = [0xE0, 0x90, 0xE0, 0x90, 0xE0]   # B
+SPRITE_C: CHIP8_SPRITE = [0xF0, 0x80, 0x80, 0x80, 0xF0]   # C
+SPRITE_D: CHIP8_SPRITE = [0xE0, 0x90, 0x90, 0x90, 0xE0]   # D
+SPRITE_E: CHIP8_SPRITE = [0xF0, 0x80, 0xF0, 0x80, 0xF0]   # E
+SPRITE_F: CHIP8_SPRITE = [0xF0, 0x80, 0xF0, 0x80, 0x80]   # F
+
+SPRITES: Dict[Chip8SpriteType, CHIP8_SPRITE] = {
+    Chip8SpriteType.SPRITE_0: SPRITE_0,
+    Chip8SpriteType.SPRITE_1: SPRITE_1,
+    Chip8SpriteType.SPRITE_2: SPRITE_2,
+    Chip8SpriteType.SPRITE_3: SPRITE_3,
+    Chip8SpriteType.SPRITE_4: SPRITE_4,
+    Chip8SpriteType.SPRITE_5: SPRITE_5,
+    Chip8SpriteType.SPRITE_6: SPRITE_6,
+    Chip8SpriteType.SPRITE_7: SPRITE_7,
+    Chip8SpriteType.SPRITE_8: SPRITE_8,
+    Chip8SpriteType.SPRITE_9: SPRITE_9,
+    Chip8SpriteType.SPRITE_A: SPRITE_A,
+    Chip8SpriteType.SPRITE_B: SPRITE_B,
+    Chip8SpriteType.SPRITE_C: SPRITE_C,
+    Chip8SpriteType.SPRITE_D: SPRITE_D,
+    Chip8SpriteType.SPRITE_E: SPRITE_E,
+    Chip8SpriteType.SPRITE_F: SPRITE_F,
+}
+
+
 class Chip8(Chip8Decoder):
 
     debugVirtualScreen: bool = False
     debugPrintMemory:   bool = False
 
-    MEMORY_SIZE: int = 4096             # in bytes
-    ROM_PKG:     str = "chip8emu.roms"
-    #
-    # from http://www.multigesture.net/articles/how-to-write-an-emulator-chip-8-interpreter/
-    #
-    SPRITE_START_ADDRESS:  int = 0x50
-    PROGRAM_START_ADDRESS: int = 0x200
-    INSTRUCTION_SIZE:      int = 2       # in bytes
-
-    LOC_JMP_MASK:    int = 0x0FFF
-    MAX_IDX_REG_VAL: int = 0x0FFF
-
-    CPU_CYCLE: int = 1000 // 60
-
-    VIRTUAL_WIDTH:  int = 64
-    VIRTUAL_HEIGHT: int = 32
-
-    BIT0_MASK: int = 0x80
-    BIT1_MASK: int = 0x40
-    BIT2_MASK: int = 0x20
-    BIT3_MASK: int = 0x10
-    BIT4_MASK: int = 0x08
-    BIT5_MASK: int = 0x04
-    BIT6_MASK: int = 0x02
-    BIT7_MASK: int = 0x01
-
-    BIT_MASKS: List[int] = [BIT0_MASK, BIT1_MASK, BIT2_MASK, BIT3_MASK, BIT4_MASK, BIT5_MASK, BIT6_MASK, BIT7_MASK]
-
-    VIRTUAL_SCREEN_ROW = List[int]
     virtualScreen: List[VIRTUAL_SCREEN_ROW] = []
-
-    NUM_SPRITES:      int = 16
-    BYTES_PER_SPRITE: int = 5
-
-    CHIP8_SPRITE = List[int]
-    SPRITE_0: CHIP8_SPRITE = [0xF0, 0x90, 0x90, 0x90, 0xF0]   # 0
-    SPRITE_1: CHIP8_SPRITE = [0x20, 0x60, 0x20, 0x20, 0x70]   # 1
-    SPRITE_2: CHIP8_SPRITE = [0xF0, 0x10, 0xF0, 0x80, 0xF0]   # 2
-    SPRITE_3: CHIP8_SPRITE = [0xF0, 0x10, 0xF0, 0x10, 0xF0]   # 3
-    SPRITE_4: CHIP8_SPRITE = [0x90, 0x90, 0xF0, 0x10, 0x10]   # 4
-    SPRITE_5: CHIP8_SPRITE = [0xF0, 0x80, 0xF0, 0x10, 0xF0]   # 5
-    SPRITE_6: CHIP8_SPRITE = [0xF0, 0x80, 0xF0, 0x90, 0xF0]   # 6
-    SPRITE_7: CHIP8_SPRITE = [0xF0, 0x10, 0x20, 0x40, 0x50]   # 7
-    SPRITE_8: CHIP8_SPRITE = [0xF0, 0x90, 0xF0, 0x90, 0xF0]   # 8
-    SPRITE_9: CHIP8_SPRITE = [0xF0, 0x90, 0xF0, 0x10, 0xF0]   # 9
-    SPRITE_A: CHIP8_SPRITE = [0xF0, 0x90, 0xF0, 0x90, 0x90]   # A
-    SPRITE_B: CHIP8_SPRITE = [0xE0, 0x90, 0xE0, 0x90, 0xE0]   # B
-    SPRITE_C: CHIP8_SPRITE = [0xF0, 0x80, 0x80, 0x80, 0xF0]   # C
-    SPRITE_D: CHIP8_SPRITE = [0xE0, 0x90, 0x90, 0x90, 0xE0]   # D
-    SPRITE_E: CHIP8_SPRITE = [0xF0, 0x80, 0xF0, 0x80, 0xF0]   # E
-    SPRITE_F: CHIP8_SPRITE = [0xF0, 0x80, 0xF0, 0x80, 0x80]   # F
-
-    SPRITES: Dict[Chip8SpriteType, CHIP8_SPRITE] = {
-        Chip8SpriteType.SPRITE_0: SPRITE_0,
-        Chip8SpriteType.SPRITE_1: SPRITE_1,
-        Chip8SpriteType.SPRITE_2: SPRITE_2,
-        Chip8SpriteType.SPRITE_3: SPRITE_3,
-        Chip8SpriteType.SPRITE_4: SPRITE_4,
-        Chip8SpriteType.SPRITE_5: SPRITE_5,
-        Chip8SpriteType.SPRITE_6: SPRITE_6,
-        Chip8SpriteType.SPRITE_7: SPRITE_7,
-        Chip8SpriteType.SPRITE_8: SPRITE_8,
-        Chip8SpriteType.SPRITE_9: SPRITE_9,
-        Chip8SpriteType.SPRITE_A: SPRITE_A,
-        Chip8SpriteType.SPRITE_B: SPRITE_B,
-        Chip8SpriteType.SPRITE_C: SPRITE_C,
-        Chip8SpriteType.SPRITE_D: SPRITE_D,
-        Chip8SpriteType.SPRITE_E: SPRITE_E,
-        Chip8SpriteType.SPRITE_F: SPRITE_F,
-    }
 
     def __init__(self):
 
         super().__init__()
         self.logger: Logger = getLogger(__name__)
 
-        self.pc:            int = Chip8.PROGRAM_START_ADDRESS
+        self.pc:            int = PROGRAM_START_ADDRESS
         self.instruction:   int = 0x0000
 
-        self.memory:     List[int]      = [0] * Chip8.MEMORY_SIZE
+        self.memory:     List[int]      = [0] * MEMORY_SIZE
         self.stack:      Chip8Stack     = Chip8Stack()
         self.registers:  Chip8Registers = Chip8Registers()
         self.keypad:     Chip8KeyPad    = Chip8KeyPad()
@@ -170,9 +172,9 @@ class Chip8(Chip8Decoder):
         }
         self.logger.debug(f"{self.memory}")
 
-        for row in range(0, self.VIRTUAL_HEIGHT):
+        for row in range(0, VIRTUAL_HEIGHT):
             columns: List[int] = []
-            for col in range(0, self.VIRTUAL_WIDTH):
+            for col in range(0, VIRTUAL_WIDTH):
                 columns. append(0)
             self.virtualScreen.append(columns)
 
@@ -181,12 +183,16 @@ class Chip8(Chip8Decoder):
 
         self.instructionCount: int  = 0
 
+    @classmethod
+    def generateRandomByte(cls) -> int:
+        return randint(0, 255)
+
     def resetCPU(self):
         """
         Reset the emulator to its initial state.  Note some of this code is duplicated from the class
         constructor.  PEP-8 requires that you define instance variables in the constructor
         """
-        self.pc            = Chip8.PROGRAM_START_ADDRESS
+        self.pc            = PROGRAM_START_ADDRESS
         self.instruction   = 0x0000
         self.delayTimer    = 0x0
         self.soundTimer    = 0x0
@@ -230,7 +236,7 @@ class Chip8(Chip8Decoder):
 
     def setIndexRegister(self, theNewValue: int):
 
-        if theNewValue < 0 or theNewValue > Chip8.MAX_IDX_REG_VAL:
+        if theNewValue < 0 or theNewValue > MAX_IDX_REG_VAL:
             raise InvalidIndexRegisterValue(theNewValue)
 
         self._indexRegister = theNewValue
@@ -255,7 +261,7 @@ class Chip8(Chip8Decoder):
         instr: str = self.disassembler.disAssemble(pc=self.pc, instruction=self.instruction)
         self.instructionList.add(instr)
 
-        self.pc += Chip8.INSTRUCTION_SIZE
+        self.pc += INSTRUCTION_SIZE
 
         instStr: str = hex(self.instruction)
         self.logger.debug(f"currentInstruction: {instStr}")
@@ -319,7 +325,7 @@ class Chip8(Chip8Decoder):
         regVal: int = self.registers.getValue(v=register)
 
         if regVal == lit:
-            self.pc += Chip8.INSTRUCTION_SIZE
+            self.pc += INSTRUCTION_SIZE
 
     def skipIfRegisterNotEqualToLiteral(self):
         """
@@ -331,7 +337,7 @@ class Chip8(Chip8Decoder):
         regVal: int = self.registers.getValue(v=register)
 
         if regVal != lit:
-            self.pc += Chip8.INSTRUCTION_SIZE
+            self.pc += INSTRUCTION_SIZE
 
     def skipIfRegisterEqualToRegister(self):
         """
@@ -345,7 +351,7 @@ class Chip8(Chip8Decoder):
         leftRegVal:  int = self.registers.getValue(leftRegister)
         rightRegVal: int = self.registers.getValue(rightRegister)
         if leftRegVal == rightRegVal:
-            self.pc += Chip8.INSTRUCTION_SIZE
+            self.pc += INSTRUCTION_SIZE
 
     def skipIfRegisterNotEqualToRegister(self):
         """
@@ -358,7 +364,7 @@ class Chip8(Chip8Decoder):
         rightRegVal: int = self.registers.getValue(rightRegister)
 
         if leftRegVal != rightRegVal:
-            self.pc += Chip8.INSTRUCTION_SIZE
+            self.pc += INSTRUCTION_SIZE
 
     def loadRegisterWithLiteral(self):
         """
@@ -479,7 +485,7 @@ class Chip8(Chip8Decoder):
         Skip next instruction if key with the value of Vx is pressed
         """
         if self.keypad.isKeyPressed(keyPadKey) is True:
-            self.pc += Chip8.INSTRUCTION_SIZE
+            self.pc += INSTRUCTION_SIZE
 
     def skipNextVxDependingOnKeyNotPressed(self, keyPadKey: Chip8KeyPadKeys):
         """
@@ -487,7 +493,7 @@ class Chip8(Chip8Decoder):
         Skip next instruction if key with the value of Vx is not pressed
         """
         if self.keypad.isKeyPressed(keyPadKey) is False:
-            self.pc += Chip8.INSTRUCTION_SIZE
+            self.pc += INSTRUCTION_SIZE
 
     def specialRegistersInstructions(self):
         """
@@ -519,7 +525,7 @@ class Chip8(Chip8Decoder):
             self.indexRegister += self.registers.getValue(regName)
         elif subOpCode == 0x29:
             spriteDigit: int = self.registers.getValue(v=regName)
-            memAddress:  int = Chip8.SPRITE_START_ADDRESS + (spriteDigit * Chip8.BYTES_PER_SPRITE)
+            memAddress:  int = SPRITE_START_ADDRESS + (spriteDigit * BYTES_PER_SPRITE)
             self.logger.info(f"Sprite: 0x{spriteDigit} is at address: 0x{memAddress}")
             self.indexRegister = memAddress
         elif subOpCode == 0x33:
@@ -538,7 +544,7 @@ class Chip8(Chip8Decoder):
                 self.logger.debug(f'currRegName: {currRegName} value: {self.registers[currRegName]:04X}')
         elif subOpCode == 0x65:
             lastRegValue = regName.value
-            self._debugPrintMemory(startByteNbr=self.indexRegister, nBytes=lastRegValue, bytesPerRow=8)
+            self.dumpMemory(startByteNbr=self.indexRegister, nBytes=lastRegValue, bytesPerRow=8)
 
             for x in range(0, lastRegValue + 1):
                 currentRegName = Chip8RegisterName(x)
@@ -562,7 +568,7 @@ class Chip8(Chip8Decoder):
 
         self.romLoaded = True
         self.logger.debug(f"{self.memory}")
-        self._debugPrintMemory(startByteNbr=0, nBytes=len(self.memory))
+        self.dumpMemory(startByteNbr=0, nBytes=len(self.memory))
 
     def isCPUWaitingForKeyPress(self) -> bool:
         return self.keyPressData.waitingForKey
@@ -605,20 +611,20 @@ class Chip8(Chip8Decoder):
 
         drawY: int = yCoord
         for byteNum in range(nBytes):
-            if drawY > (Chip8.VIRTUAL_HEIGHT - 1):
+            if drawY > (VIRTUAL_HEIGHT - 1):
                 drawY = 0
-            currentVirtualScreenRow: Chip8.VIRTUAL_SCREEN_ROW = self.virtualScreen[drawY]
+            currentVirtualScreenRow: VIRTUAL_SCREEN_ROW = self.virtualScreen[drawY]
 
             drawX: int = xCoord
             for bitNum in range(8):
                 spriteByte:       int = self.memory[startAddress + byteNum]
-                maskedSpriteBit:  int = spriteByte & Chip8.BIT_MASKS[bitNum]
+                maskedSpriteBit:  int = spriteByte & BIT_MASKS[bitNum]
                 spriteBit = maskedSpriteBit >> (7 - bitNum)
                 self.logger.debug(f"spriteByte: {bin(spriteByte)} spriteBit: {spriteBit:X}")
                 #
                 # Wrap on x if necessary
                 #
-                if drawX  > (Chip8.VIRTUAL_WIDTH - 1):
+                if drawX  > (VIRTUAL_WIDTH - 1):
                     drawX = 0
                 #
                 # TODO: This should be an XOR and set of VF register if there was a collision
@@ -631,46 +637,7 @@ class Chip8(Chip8Decoder):
 
         self._dumpVirtualScreen()
 
-    def _findTheROM(self, theFileName: str) -> str:
-
-        fileName: str = str(files(Chip8.ROM_PKG).joinpath(theFileName))
-
-        self.logger.debug(f'The full file name: {fileName}')
-        return fileName
-
-    def _loadAllSpritesInMemory(self):
-        startAddress: int = Chip8.SPRITE_START_ADDRESS
-        spriteLen: int = len(Chip8.SPRITE_0)
-
-        loadAddress: int = startAddress
-        for spriteType in Chip8.SPRITES:
-            sprite: List[int] = Chip8.SPRITES[spriteType]
-            self._loadSprite(sprite, loadAddress)
-            loadAddress += spriteLen
-
-    def _loadSprite(self, theSprite: List[int], startMemoryAddress: int):
-
-        memAddress: int = startMemoryAddress
-        for sprite in theSprite:
-            self.memory[memAddress] = sprite
-            memAddress += 1
-
-    def _clearMemory(self):
-        """
-        Clear everything from the start of program memory to the end;  Don't stomp
-        on the sprite space
-        """
-        for x in range(Chip8.PROGRAM_START_ADDRESS, Chip8.MEMORY_SIZE):
-            self.memory[x] = 0
-
-    def _clearVirtualScreen(self):
-
-        for yCoord in range(0, self.VIRTUAL_HEIGHT):
-            currentVirtualScreenRow: Chip8.VIRTUAL_SCREEN_ROW = self.virtualScreen[yCoord]
-            for xCoord in range(0, self.VIRTUAL_WIDTH):
-                currentVirtualScreenRow[xCoord] = 0
-
-    def _debugPrintMemory(self, startByteNbr: int, nBytes: int, bytesPerRow: int = 32):
+    def dumpMemory(self, startByteNbr: int, nBytes: int, bytesPerRow: int = 32):
         """
         I know this is not Pythonic;  But for x in range(startByteNbr, nBytes, bytesPerRow):
         does not work
@@ -704,6 +671,45 @@ class Chip8(Chip8Decoder):
 
                 z += bytesPerRow
 
+    def _findTheROM(self, theFileName: str) -> str:
+
+        fileName: str = str(files(ROM_PKG).joinpath(theFileName))
+
+        self.logger.debug(f'The full file name: {fileName}')
+        return fileName
+
+    def _loadAllSpritesInMemory(self):
+        startAddress: int = SPRITE_START_ADDRESS
+        spriteLen: int = len(SPRITE_0)
+
+        loadAddress: int = startAddress
+        for spriteType in SPRITES:
+            sprite: List[int] = SPRITES[spriteType]
+            self._loadSprite(sprite, loadAddress)
+            loadAddress += spriteLen
+
+    def _loadSprite(self, theSprite: List[int], startMemoryAddress: int):
+
+        memAddress: int = startMemoryAddress
+        for sprite in theSprite:
+            self.memory[memAddress] = sprite
+            memAddress += 1
+
+    def _clearMemory(self):
+        """
+        Clear everything from the start of program memory to the end;  Don't stomp
+        on the sprite space
+        """
+        for x in range(PROGRAM_START_ADDRESS, MEMORY_SIZE):
+            self.memory[x] = 0
+
+    def _clearVirtualScreen(self):
+
+        for yCoord in range(0, VIRTUAL_HEIGHT):
+            currentVirtualScreenRow: VIRTUAL_SCREEN_ROW = self.virtualScreen[yCoord]
+            for xCoord in range(0, VIRTUAL_WIDTH):
+                currentVirtualScreenRow[xCoord] = 0
+
     def _dumpVirtualScreen(self, startRow: int = 0, nRows: int = VIRTUAL_HEIGHT, startCol: int = 0, nCols: int = VIRTUAL_WIDTH):
 
         if self.debugVirtualScreen is True:
@@ -712,7 +718,7 @@ class Chip8(Chip8Decoder):
             self.logger.info("         0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3")
             for rowNum in range(startRow, nRows):
                 bitRow: str = f'Row: {rowNum:2} |'
-                virtualScreenRow: Chip8.VIRTUAL_SCREEN_ROW = self.virtualScreen[rowNum]
+                virtualScreenRow: VIRTUAL_SCREEN_ROW = self.virtualScreen[rowNum]
                 for colNum in range(startCol, nCols):
                     bitRow = bitRow + f"{virtualScreenRow[colNum]:1}|"
                 self.logger.info(f"{bitRow}")
@@ -734,7 +740,3 @@ class Chip8(Chip8Decoder):
         )
 
         return cpuDump
-
-    @classmethod
-    def generateRandomByte(cls) -> int:
-        return randint(0, 255)
