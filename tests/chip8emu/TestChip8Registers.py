@@ -206,24 +206,41 @@ class TestChip8Registers(BaseTest):
         expectedValue: int = KNOWN_VALUE - VALUE_TO_SUBTRACT
         actualValue:   int = self.registers.getValue(Chip8RegisterName.V7)
 
-        self.assertEqual(expectedValue, actualValue, "Register to register subtract did not work")
-        self.assertEqual(Chip8Registers.BORROW_BIT, self.registers.getValue(Chip8RegisterName.VF), "Flag register incorrect")
+        self.assertEqual(expectedValue, actualValue, 'Register to register subtract did not work')
+        self.assertEqual(Chip8Registers.NO_BORROW_BIT, self.registers.getValue(Chip8RegisterName.VF), 'Flag register incorrect')
 
     def testBorrowSubtractRegisterVyFromRegisterVx(self):
 
-        self.registers.setValue(Chip8RegisterName.V2, VALUE_TO_SUBTRACT)
-        self.registers.setValue(Chip8RegisterName.V3, KNOWN_LARGE_VALUE)
+        self.registers.setValue(Chip8RegisterName.V2, KNOWN_LARGE_VALUE)
+        self.registers.setValue(Chip8RegisterName.V3, VALUE_TO_SUBTRACT)
 
         self.registers.setValue(Chip8RegisterName.VF, 0)    # Clear the flag register
 
         self.registers.subRegisterVyFromRegisterVx(vx=Chip8RegisterName.V2, vy=Chip8RegisterName.V3)
 
-        expectedValue: int = 0xFC
+        expectedValue: int = 0x04
         actualValue:   int = self.registers.getValue(Chip8RegisterName.V2)
 
-        self.assertEqual(expectedValue, actualValue, "Register to register borrow subtract did not work")
+        self.assertEqual(expectedValue, actualValue, 'Register to register borrow subtract did not work')
 
-        self.assertEqual(Chip8Registers.BORROW_BIT, self.registers.getValue(Chip8RegisterName.VF), "Flag register incorrect")
+        self.assertEqual(Chip8Registers.BORROW_BIT, self.registers.getValue(Chip8RegisterName.VF), 'Flag register incorrect')
+
+    def testEqualSubtractRegisterVyFromRegisterVx(self):
+        """
+        When Vy == Vx (e.g. 1 - 1), no borrow occurs so VF must be 1.
+        """
+        self.registers.setValue(Chip8RegisterName.V0, 1)
+        self.registers.setValue(Chip8RegisterName.V1, 1)
+
+        self.registers.setValue(Chip8RegisterName.VF, 0)    # Clear the flag register
+
+        self.registers.subRegisterVyFromRegisterVx(vx=Chip8RegisterName.V0, vy=Chip8RegisterName.V1)
+
+        expectedValue: int = 0
+        actualValue:   int = self.registers.getValue(Chip8RegisterName.V0)
+
+        self.assertEqual(expectedValue, actualValue, 'Register to register equal subtract did not work')
+        self.assertEqual(Chip8Registers.NO_BORROW_BIT, self.registers.getValue(Chip8RegisterName.VF), 'Flag register incorrect')
 
     def testBorrowSubtractRegisterV0MissileBug(self):
         """

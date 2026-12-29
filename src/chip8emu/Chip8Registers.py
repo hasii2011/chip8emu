@@ -140,9 +140,9 @@ class Chip8Registers:
         self.logger.debug(f'subRegisterVyFromRegisterVx - vxVal: {vxVal} vyVal: {vyVal}')
 
         if vyVal >= vxVal:
-            self.registers[Chip8RegisterName.VF] = Chip8Registers.BORROW_BIT
-        else:
             self.registers[Chip8RegisterName.VF] = Chip8Registers.NO_BORROW_BIT
+        else:
+            self.registers[Chip8RegisterName.VF] = Chip8Registers.BORROW_BIT
 
         tempReg: int = vyVal - vxVal    # flipped :-)
         tempReg = tempReg & 0xFF
