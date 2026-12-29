@@ -1,6 +1,4 @@
 
-from typing import List
-
 from logging import Logger
 from logging import getLogger
 
@@ -24,11 +22,7 @@ class Chip8UIInstructionList(TextBox):
     def draw(self, theSurface: Surface):
 
         if self.instructionList.dirty is True:
-            self.clearText()
-            stackList: List[str] = self.instructionList.toString().split('\n')
-
-            for stkItem in stackList:
-                self.addText(stkItem)
+            self.setText(self.instructionList.toString())
             self.instructionList.dirty = False
 
         super().draw(theSurface=theSurface)

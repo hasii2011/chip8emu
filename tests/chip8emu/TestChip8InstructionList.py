@@ -7,6 +7,7 @@ from unittest import main as unitTestMain
 
 from tests.chip8emu.BaseTest import BaseTest
 
+from chip8emu.Chip8InstructionList import MAX_INSTRUCTIONS
 from chip8emu.Chip8InstructionList import Chip8InstructionList
 
 
@@ -68,6 +69,21 @@ class TestChip8InstructionList(BaseTest):
         instructionList: List[str] = self.instructionList.toString().split('\n')
 
         self.logger.info(f'{instructionList}')
+
+    def testMaxLenEnforced(self):
+
+        overflowCount: int = 5
+        totalItems:    int = MAX_INSTRUCTIONS + overflowCount
+        expectedItems: List[str] = []
+
+        for idx in range(totalItems):
+            item: str = f'0x{0x200 + (idx * 2):03X}  INST {idx}'
+            self.instructionList.add(item)
+            if idx >= overflowCount:
+                expectedItems.append(item)
+
+        self.assertEqual(MAX_INSTRUCTIONS, self.instructionList.size(), 'Instruction list did not cap at maxlen')
+        self.assertEqual(expectedItems, self.instructionList.items, 'Retained instructions do not match FIFO order')
 
     def _setupFIFO(self):
 

@@ -4,13 +4,15 @@ from typing import List
 from logging import Logger
 from logging import getLogger
 
+MAX_INSTRUCTIONS: int = 10
+
 
 class Chip8InstructionList:
     """
-    Implements a FIFO queue;  Items enter on the left and exit on the right.
-    It is up to the consumer to set `dirty` to False when it reads the list
+    Implements a bounded FIFO queue; items enter on the right and oldest items
+    are dropped once ``maxlen`` is exceeded. It is up to the consumer to set
+    ``dirty`` to False when it reads the list.
     """
-    MAX_INSTRUCTIONS: int = 10
 
     def __init__(self, maxItems: int = MAX_INSTRUCTIONS):
 
@@ -30,6 +32,8 @@ class Chip8InstructionList:
 
     def add(self, item: str):
         self.items.append(item)
+        if len(self.items) > self.maxlen:
+            self.items.pop(0)
         self.dirty = True
 
     def remove(self) -> str:
