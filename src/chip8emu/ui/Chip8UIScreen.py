@@ -1,7 +1,6 @@
 
 from typing import List
 
-from os import getcwd
 from os.path import basename
 
 from pkg_resources import resource_filename
@@ -12,6 +11,8 @@ from logging import getLogger
 from pygame import Surface
 from pygame.event import Event
 from pygame.font import Font
+
+from codeallybasic.ResourceManager import ResourceManager
 
 from albow.References import AttrRef
 from albow.References import ItemRef
@@ -53,6 +54,9 @@ from chip8emu.errors.UnKnownSpecialRegistersSubOpCode import UnKnownSpecialRegis
 from chip8emu.ui.Chip8UIStack import Chip8UIStack
 from chip8emu.ui.Chip8UIInstructionList import Chip8UIInstructionList
 from chip8emu.ui.Chip8Beep import Chip8Beep
+
+
+ROM_RESOURCE_PATH: str = 'chip8emu/roms'
 
 
 class Chip8UIScreen(Screen):
@@ -201,9 +205,16 @@ class Chip8UIScreen(Screen):
 
     def processLoad_cmd(self):
 
-        cwd: str = getcwd() + '/org/hasii/chip8/roms'
-        path = request_old_filename(directory=cwd)
+        romDir: str = str(
+            ResourceManager.computeResourcePath(
+                resourcePath=ROM_RESOURCE_PATH,
+                packageName=Chip8.ROM_PKG,
+            )
+        )
+        path = request_old_filename(directory=romDir)
         self.logger.info(f'path: {path}')
+        if path is None:
+            return
         self.chip8.resetCPU()
         fName: str = basename(path)
         self.chip8.loadROM(theFilename=fName)
