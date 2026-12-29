@@ -30,7 +30,7 @@
         "chip8emu": {
             "level":     "INFO",
             "handlers":  ["consoleHandler"],
-            "propagate": "False"
+            "propagate": false
         },
         "Chip8Main": {
             "level":     "INFO",

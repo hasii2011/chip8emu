@@ -24,6 +24,7 @@ dependencies = [
     'setuptools==75.7.0',
     'pygame==2.6.1',
     'python3-albow==2.90.0',
+    'codeallybasic==1.40.0',
 ]
 
 [project.optional-dependencies]
@@ -32,7 +33,6 @@ test = [
     'mypy-extensions==1.1.0',
     'types-Deprecated==1.2.9.20240311',
     'html-testRunner~=1.2.1',
-    'codeallybasic == 1.40.0',
     'buildlackey>=2.1.0',
 ]
 
@@ -49,7 +49,7 @@ Repository = 'https://github.com/hasii2011/chip8emu'
 where = ['src']
 
 [tool.setuptools.package-data]
-'chip8emu.resources' = ['*.ttf']
+'chip8emu.resources' = ['*.ttf', '*.json']
 'chip8emu.roms' = ['*']
 
 [tool.setuptools.dynamic]
