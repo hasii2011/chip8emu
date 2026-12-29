@@ -3,7 +3,7 @@ from unittest import TestSuite
 from unittest import defaultTestLoader
 from unittest import main as unitTestMain
 
-from tests.BaseTest import BaseTest
+from tests.chip8emu.BaseTest import BaseTest
 
 from chip8emu.Chip8 import Chip8
 from chip8emu.keyboard.Chip8KeyPadKeys import Chip8KeyPadKeys

@@ -52,6 +52,11 @@
             "handlers":  ["consoleHandler"],
             "propagate": false
         },
+        "Chip8ScreenTestMain": {
+            "level":     "INFO",
+            "handlers":  ["consoleHandler"],
+            "propagate": false
+        },
         "chip8emu.Chip8": {
             "level":     "INFO",
             "handlers":  ["consoleHandler"],

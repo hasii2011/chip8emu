@@ -8,7 +8,7 @@ from albow.core.ui.Shell import Shell
 
 from chip8emu.Chip8 import Chip8
 
-from chip8emu.screentest.Chip8ScreenTestUIScreen import Chip8ScreenTestUIScreen
+from tests.screentest.Chip8ScreenTestUIScreen import Chip8ScreenTestUIScreen
 
 
 class Chip8ScreenTestUIShell(Shell):

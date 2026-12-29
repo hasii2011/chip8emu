@@ -4,7 +4,7 @@ from unittest import defaultTestLoader
 
 from unittest import main as unitTestMain
 
-from tests.BaseTest import BaseTest
+from tests.chip8emu.BaseTest import BaseTest
 from chip8emu.disassembler.Chip8Disassembler import Chip8Disassembler
 from chip8emu.Chip8Mnemonics import Chip8Mnemonics
 

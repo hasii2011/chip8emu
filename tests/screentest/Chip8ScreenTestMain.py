@@ -17,11 +17,11 @@ from codeallybasic.ResourceManager import ResourceManager
 from albow.themes.ThemeLoader import ThemeLoader
 from albow.themes.Theme import Theme
 
-from chip8emu.screentest.Chip8ScreenTestUIShell import Chip8ScreenTestUIShell
+from tests.screentest.Chip8ScreenTestUIShell import Chip8ScreenTestUIShell
 
-JSON_LOGGING_CONFIG_FILENAME = 'loggingConfiguration.json'
-LOGGING_RESOURCE_PATH        = 'chip8emu/resources'
-LOGGING_PACKAGE_NAME         = 'chip8emu.resources'
+JSON_LOGGING_CONFIG_FILENAME = 'testLoggingConfiguration.json'
+LOGGING_RESOURCE_PATH        = 'tests/resources'
+LOGGING_PACKAGE_NAME         = 'tests.resources'
 MADE_UP_PRETTY_MAIN_NAME     = 'Chip8ScreenTestMain'
 
 MENU_BAR_HEIGHT_ADJUSTMENT: int = 56
@@ -32,7 +32,7 @@ def main():
     """
     Note:
         `logging.logProcesses = False` and `logging.logThreads = False` are
-        intentionally omitted. The formatters in `loggingConfiguration.json`
+        intentionally omitted. The formatters in `testLoggingConfiguration.json`
         do not emit process or thread IDs, so those flags only skip minor
         per-record metadata capture (negligible here). Mutating them would
         also require a module-level `import logging` rather than explicit
@@ -63,7 +63,7 @@ def main():
     surface: Surface = pyGameDisplay.set_mode(windowWidthHeight)
     shell:   Chip8ScreenTestUIShell = Chip8ScreenTestUIShell(theSurface=surface)
 
-    logger.info(f"Starting {MADE_UP_PRETTY_MAIN_NAME}")
+    logger.info(f'Starting {MADE_UP_PRETTY_MAIN_NAME}')
 
     shell.run()
 
