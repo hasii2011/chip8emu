@@ -53,7 +53,7 @@ where = ['src']
 'chip8emu.roms' = ['*']
 
 [tool.setuptools.dynamic]
-version = {attr = 'chip8emu.Version.Version'}
+version = {attr = 'chip8emu.__version__'}
 
 [tool.mypy]
 python_version = "3.13"

@@ -39,7 +39,7 @@ from albow.layout.Frame import Frame
 from albow.widgets.Label import Label
 from albow.widgets.ValueDisplay import ValueDisplay
 
-from chip8emu.Version import Version
+from chip8emu import __version__
 
 from chip8emu.Chip8 import Chip8
 from chip8emu.keyboard.Chip8KeyPadKeys import Chip8KeyPadKeys
@@ -213,7 +213,7 @@ class Chip8UIScreen(Screen):
         self.shell.quit()
 
     def processAbout_cmd(self):
-        ttlDlg: TitledDialog = TitledDialog(title='Chip8 Python', message=f'Version {Version}, by Humberto A. Sanchez II')
+        ttlDlg: TitledDialog = TitledDialog(title='Chip8 Python', message=f'Version {__version__}, by Humberto A. Sanchez II')
         response = ttlDlg.present()
         self.logger.info(f'response: {response}')
 
