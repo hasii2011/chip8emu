@@ -101,9 +101,17 @@ class TestChip8Registers(BaseTest):
         self.logger.info(f"Shifted binary value: {self.registers.getValue(Chip8RegisterName.V5):b}")
         self.logger.info(f"Flag Register: {self.registers.getValue(Chip8RegisterName.VF):b}")
 
-        self.assertEqual(0x0001, self.registers.getValue(Chip8RegisterName.VF), "Flag register not set")
+        self.assertEqual(0x0001, self.registers.getValue(Chip8RegisterName.VF), 'Flag register not set')
+        self.assertEqual(0xE0, self.registers.getValue(Chip8RegisterName.V5), 'Shift left result not masked to 8 bits')
 
         self.logger.info(f'New {Chip8RegisterName.V5.name} value,  {self.registers[Chip8RegisterName.V5]}')
+
+    def testShiftLeftWrapsTo8Bits(self):
+        self.registers.setValue(v=Chip8RegisterName.V0, newValue=0xFA)
+        self.registers.shiftLeft(v=Chip8RegisterName.V0, numBitsToShift=BITS_TO_SHIFT)
+
+        self.assertEqual(0x01, self.registers.getValue(Chip8RegisterName.VF), 'Flag register not set')
+        self.assertEqual(0xF4, self.registers.getValue(Chip8RegisterName.V0), 'Shift left result not masked to 8 bits')
 
     def testShiftRightLSBStore(self):
         self.registers.setValue(v=Chip8RegisterName.V4, newValue=VALUE_WITH_KNOWN_LSB)

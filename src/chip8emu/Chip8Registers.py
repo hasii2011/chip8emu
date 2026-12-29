@@ -69,7 +69,7 @@ class Chip8Registers:
             numBitsToShift:
         """
         self.registers[Chip8RegisterName.VF] = (self.registers[v] & Chip8Registers.MSB_MASK) >> 7
-        self.registers[v] = self.registers[v] << numBitsToShift
+        self.registers[v] = (self.registers[v] << numBitsToShift) & 0xFF
 
     def shiftRight(self, v: Chip8RegisterName, numBitsToShift: int):
         """
