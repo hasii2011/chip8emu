@@ -21,7 +21,7 @@ classifiers = [
 ]
 
 dependencies = [
-    'setuptools==75.7.0',
+    'setuptools==84.1.0',
     'pygame==2.6.1',
     'python3-albow==2.90.0',
     'codeallybasic==1.40.0',
