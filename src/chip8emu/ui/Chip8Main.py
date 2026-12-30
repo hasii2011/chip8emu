@@ -7,6 +7,7 @@ from json import load as jsonLoad
 
 from pygame import Surface
 from pygame import init as pyGameInit
+from pygame import image as pyGameImage
 from pygame import display as pyGameDisplay
 
 from codeallybasic.ResourceManager import ResourceManager
@@ -21,6 +22,7 @@ from chip8emu.ui.Chip8Screen import Chip8Screen
 JSON_LOGGING_CONFIG_FILENAME = 'loggingConfiguration.json'
 LOGGING_RESOURCE_PATH        = 'chip8emu/resources'
 LOGGING_PACKAGE_NAME         = 'chip8emu.resources'
+APP_ICON_RELATIVE_PATH       = 'icons/sourceimages/chip8emu-logo.png'
 MADE_UP_PRETTY_MAIN_NAME     = 'Chip8Main'
 
 MENU_BAR_HEIGHT_ADJUSTMENT:          int = 24
@@ -56,6 +58,13 @@ def main():
     Theme.setThemeRoot(themeRoot)
 
     pyGameInit()
+    iconPath: str = ResourceManager.retrieveResourcePath(
+        bareFileName=APP_ICON_RELATIVE_PATH,
+        resourcePath=LOGGING_RESOURCE_PATH,
+        packageName=LOGGING_PACKAGE_NAME,
+    )
+    iconSurface: Surface = pyGameImage.load(iconPath)
+    pyGameDisplay.set_icon(iconSurface)
     pyGameDisplay.set_caption('Python Chip 8 Emulator')
 
     surface: Surface = pyGameDisplay.set_mode(

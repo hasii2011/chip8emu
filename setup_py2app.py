@@ -60,6 +60,7 @@ APP: List[str] = ['src/chip8emu/ui/Chip8Main.py']
 
 DATA_FILES: List[Tuple[str, Sequence[str]]] = [
     ('chip8emu/resources', collectDataFiles('chip8emu/resources')),
+    ('chip8emu/resources/icons/sourceimages', ['src/chip8emu/resources/icons/sourceimages/chip8emu-logo.png']),
     ('chip8emu/roms', collectDataFiles('chip8emu/roms')),
 ]
 

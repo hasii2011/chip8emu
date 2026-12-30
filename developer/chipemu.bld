@@ -1,5 +1,5 @@
 
-python -O setup_py2app.py py2app
+python -O setup_py2app.py py2app --iconfile src/chip8emu/resources/icons/chip8emu.icns
 
 py2AppSign -p 3.13 -d chip8emu -a chip8emu  zipSign --delete-part-files
 py2AppSign -p 3.13 -d chip8emu -a chip8emu  appSign
