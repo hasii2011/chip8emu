@@ -1,0 +1,9 @@
+
+python -O setup_py2app.py py2app
+
+py2AppSign -p 3.13 -d chip8emu -a chip8emu  zipSign --delete-part-files
+py2AppSign -p 3.13 -d chip8emu -a chip8emu  appSign
+
+appNotarize -d chip8emu -a chip8emu --verbose
+appStaple   -d chip8emu -a chip8emu --verbose
+appVerify   -d chip8emu -a chip8emu --verbose
